@@ -96,7 +96,7 @@ export const OPENCODE_MODEL_MAP = {
 // 📖 `signupUrl` / `signupHint` guide users through first-time key generation.
 // 📖 `rateLimits` gives a quick reminder of the free-tier quota without opening a browser.
 // 📖 `paidProviderNote` marks providers that require credits/billing despite exposing free/trial/free-tagged models.
-// 📖 Providers retired from the catalog (mistral, codestral, novita) keep their entry on purpose:
+// 📖 Providers retired from the catalog (mistral, codestral, novita, ollama-cloud) keep their entry on purpose:
 // 📖 saved configs and ENV_VAR_NAMES still resolve, and the note tells the user there is no verified
 // 📖 free route left instead of silently showing a free claim that is no longer true.
 export const PROVIDER_METADATA = {
@@ -414,24 +414,28 @@ export const PROVIDER_METADATA = {
     rateLimits: 'Free tier: weekly workspace allowance that resets on Monday, amount not published',
     detailedLimits: 'The six free model IDs are DeepSeek V4.1 Flash, DeepSeek V4.1 Flash 1017, GLM 5.3, GLM-5.3-Flash, GPT OSS 120B and Qwen3.8 Flash, on a GitHub account at least 30 days old with no card.\nSigning in with Google instead asks for a non prepaid card.\nThe free allowance is a weekly workspace budget that resets on Monday; Runcrate does not publish how large it is, so check the remaining budget in your account.\nOnce a credit balance exists, requests above the free allowance are billed as paid overage on the same key, per token. Free here is not unlimited.',
   },
+  // 📖 Retired from the catalog by the 2026-12-03 audit: the Free plan is gone from
+  // 📖 https://ollama.com/pricing (Wayback captures of 2026-10-26 and 2026-10-27) and
+  // 📖 every cloud model bills per token (Pay as you go, Pro, Max and Team only).
+  // 📖 The entry stays so saved keys and OLLAMA_API_KEY keep resolving.
   'ollama-cloud': {
     label: 'Ollama Cloud',
     color: chalk.rgb(230, 230, 230),
     signupUrl: 'https://ollama.com/settings/keys',
-    // 📖 Audit 2026-11-22: Ollama moved to token billing on 2026-08-31. The old
-    // 📖 "session and weekly caps" wording described a legacy plan, and the free
-    // 📖 allowance is now a small monthly starter budget on an unpublished model set.
     signupHint: 'Settings → Keys → Create API key (an Ollama account is required)',
-    rateLimits: 'Free plan: small monthly starter allowance, included models and amount not published',
-    detailedLimits: 'Ollama Cloud switched to token billing on 2026-08-31. The session and weekly caps describe a legacy plan and no longer apply.\nWhat remains free is a small monthly starter allowance on a starter model set; Ollama does not publish which models are included or how large the allowance is.\nDo not read this catalog as "all models are free": only the starter allowance is free of charge, everything else bills per token.\nAn Ollama account and an API key are both required.',
+    rateLimits: 'No free plan left: every cloud model bills per token (pay as you go, Pro, Max or Team)',
+    paidProviderNote: 'paid, no free plan left, retired from catalog',
   },
   cheapllm: {
     label: 'cheapllm.shop',
     color: chalk.rgb(90, 230, 215),
     signupUrl: 'https://cheapllm.shop/signup',
     signupHint: 'Sign up (email or Google/Discord, no card) → API key given on the next screen',
-    rateLimits: 'Free · no rate limit during the beta · then 5k in / 1k out tokens per hour',
-    detailedLimits: 'During the beta the service is free with no rate limit; the end of the beta is announced on the site and by email beforehand.\nAfter the beta every account keeps a permanent free tier of at least 5,000 input and 1,000 output tokens per hour, counted per account over a rolling hour, all keys together, with no card.\nUsage past the free tier is billed only if the user adds a payment method.\nOne model: deepseek-v4.1-flash-1017 (OpenAI-compatible /v1/chat/completions, /v1/responses, and an Anthropic-compatible /v1/messages), 262,144-token context, text and image input, tool calls, streaming.',
+    // 📖 Audit 2026-12-03: the beta ended. /api/config reads beta false with a
+    // 📖 freeTier of 25000 input and 5000 output tokens per hour; the banner on
+    // 📖 /docs gives the same figures and the paid prices that start on 2026-12-09.
+    rateLimits: 'Free · beta ended · 25k in / 5k out tokens per hour · no card',
+    detailedLimits: 'The beta has ended: every account keeps a free tier of 25,000 input and 5,000 output tokens per hour, per account over a rolling hour, with no card.\nNothing is charged unless you add a payment method yourself.\nFrom 9 December 2026 the paid prices are $0.06 input, $0.011 cached input and $0.50 output per million tokens (priority credit: 50% off).\nThe /terms page (last updated 2026-11-25) still carries the beta wording with a 5,000 / 1,000 floor, which the live free tier exceeds.\nOne model: deepseek-v4.1-flash-1017 (OpenAI-compatible /v1/chat/completions, /v1/responses, and an Anthropic-compatible /v1/messages), 655,360-token context, text and image input, tool calls, streaming.',
   },
 }
 

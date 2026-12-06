@@ -32,7 +32,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..')
 
 // 📖 Import modules under test
-import { nvidiaNim, sources, MODELS } from '../sources.js'
+import { nvidiaNim, ollamaCloud, sources, MODELS } from '../sources.js'
 import {
   getAvg, getVerdict, getUptime, getP95, getJitter, getStabilityScore,
   sortResults, filterByTier, findBestModel, parseArgs,
@@ -991,12 +991,27 @@ describe('sources.js data integrity', () => {
     assert.ok(sources['vercel-gateway'].models.length >= 3, 'vercel-gateway should list its $0 models')
     for (const m of sources['vercel-gateway'].models) {
       // 📖 stealth/* ids are the gateway's free canary models (no -free suffix upstream)
-      // 📖 Flint is an audited zero-price promotion without a free suffix.
+      // 📖 Flint and Beam Contributor are audited zero-price promotions without a free
+      // 📖 suffix (Flint 1.0 was replaced by Flint 1.1 on 2026-12-02, audit 2026-12-03).
+      const suffixlessZeroPrice = ['recursive/flint-v1.1', 'reflection/beam-contributor']
       assert.ok(
-        m[0].endsWith('-free') || m[0].startsWith('stealth/') || m[0] === 'recursive/flint-v1.0',
+        m[0].endsWith('-free') || m[0].startsWith('stealth/') || suffixlessZeroPrice.includes(m[0]),
         `vercel-gateway model ${m[0]} should be an explicit $0 model`
       )
     }
+  })
+
+  it('ollama-cloud is retired from the sources object (2026-12-03 audit)', () => {
+    // 📖 Ollama dropped its Free plan between the Wayback captures of 2026-10-26 and
+    // 📖 2026-10-27: the pricing page now lists Pay as you go, Pro, Max and Team only and
+    // 📖 every cloud model carries a per-token price. Mirrors the onomeo / novita pattern:
+    // 📖 the export stays as an empty array, the sources map entry is commented out,
+    // 📖 OLLAMA_API_KEY support stays in src/core.
+    assert.equal(sources['ollama-cloud'], undefined, 'sources ollama-cloud should NOT be exposed in the catalog')
+    const ollamaRows = MODELS.filter((m) => m[5] === 'ollama-cloud')
+    assert.equal(ollamaRows.length, 0, 'MODELS should contain no ollama-cloud entries')
+    assert.ok(Array.isArray(ollamaCloud) && ollamaCloud.length === 0, 'ollamaCloud export should stay as an empty array')
+    assert.equal(providerMetadataModule.ENV_VAR_NAMES['ollama-cloud'], 'OLLAMA_API_KEY')
   })
 
   it('onomeo is retired from the sources object (2026-11-03 audit)', () => {
@@ -1022,10 +1037,12 @@ describe('sources.js data integrity', () => {
     // 📖 Free tier recurs every rolling hour and never asks for a card, so the badge is 'free'.
     assert.equal(sources.cheapllm.quotaCode, 'free')
     assert.ok(Array.isArray(sources.cheapllm.models) && sources.cheapllm.models.length > 0)
-    // 📖 Guard the live-verified id and context (GET https://cheapllm.shop/v1/models, 2026-11-22).
+    // 📖 Guard the live-verified id and context (GET https://cheapllm.shop/v1/models: 262144 on
+    // 📖 2026-11-22, 655360 on 2026-12-03 when the beta ended). Both ctx parsers read decimal
+    // 📖 semantics, so the stored '655k' means 655,000, not 655,360.
     const model = sources.cheapllm.models.find((m) => m[0] === 'deepseek-v4.1-flash-1017')
     assert.ok(model, 'cheapllm should list deepseek-v4.1-flash-1017')
-    assert.equal(model[4], '262k', 'cheapllm context should match context_length 262144')
+    assert.equal(model[4], '655k', 'cheapllm context should match context_length 655360')
     assert.equal(providerMetadataModule.ENV_VAR_NAMES.cheapllm, 'CHEAPLLM_API_KEY')
   })
 
@@ -1184,6 +1201,8 @@ describe('provider key test model discovery', () => {
   })
 
   it('uses discovered repo-known ids before the static catalog head for NVIDIA', () => {
+    // 📖 2 override ids + the first 4 catalog rows. The 4th row is Laguna XS 2.1 since the
+    // 📖 2026-12-03 audit moved Nemotron 3 Ultra (69.7%) from the S+ block down to S.
     assert.deepEqual(
       listProviderTestModels('nvidia', sources.nvidia, ['openai/gpt-oss-120b', 'moonshotai/kimi-k3']).slice(0, 6),
       [
@@ -1192,7 +1211,7 @@ describe('provider key test model discovery', () => {
         'z-ai/glm-5.3-flash',
         'nvidia/nemotron-3.5-super-vl-120b-a12b',
         'stepfun-ai/step-5-preview',
-        'nvidia/nemotron-3-ultra-550b-a55b',
+        'poolside/laguna-xs-2.1',
       ]
     )
   })
@@ -3490,21 +3509,24 @@ describe('router daemon integration hardening', () => {
   })
 
   // 📖 t8 - family-preserving failover: when the primary GPT-family model on
-  // nvidia fails, the router must hop to the SAME family on cerebras and skip
+  // OVHcloud fails, the router must hop to the SAME family on cerebras and skip
   // the higher-priority Qwen entry on groq (a mid-conversation family switch
   // changes the model's behaviour, a provider hop does not).
-  // 📖 Primary is gpt-oss-20b: gpt-oss-120b was removed from the NVIDIA NIM
-  // catalog (deprecated 2026-09-02, audit 2026-09-05).
+  // 📖 Primary is ovhcloud/gpt-oss-20b. The fixture used to sit on NVIDIA, which
+  // 📖 carried no GPT-family row after the 2026-12-03 audit (gpt-oss-120b left on
+  // 📖 2026-09-05, gpt-oss-20b at its 2026-11-18 end of life), and a set entry
+  // 📖 missing from the catalog is skipped as stale before any request is sent.
   it('prefers a same-family model on another provider over the next set entry (t8)', async () => {
-    await withMockProvider(() => ({ status: 503, body: { error: { message: 'maintenance' } } }), async (nvidiaProvider) => {
+    await withMockProvider(() => ({ status: 503, body: { error: { message: 'maintenance' } } }), async (primaryProvider) => {
       await withMockProvider(() => ({ body: { id: 'should-not-serve-qwen', choices: [{ message: { role: 'assistant', content: 'ok' } }] } }), async (groqProvider) => {
         await withMockProvider(() => ({ body: { id: 'chatcmpl-family-hop', choices: [{ message: { role: 'assistant', content: 'ok' } }] } }), async (cerebrasProvider) => {
-          await withSourceUrls({ nvidia: nvidiaProvider.url, groq: groqProvider.url, cerebras: cerebrasProvider.url }, async () => {
+          await withSourceUrls({ ovhcloud: primaryProvider.url, groq: groqProvider.url, cerebras: cerebrasProvider.url }, async () => {
             const config = buildRouterTestConfig([
-              { provider: 'nvidia', model: 'openai/gpt-oss-20b', priority: 1 },
+              { provider: 'ovhcloud', model: 'gpt-oss-20b', priority: 1 },
               { provider: 'groq', model: 'qwen/qwen3.8-27b', priority: 2 },
               { provider: 'cerebras', model: 'gpt-oss-120b', priority: 3 },
             ])
+            config.apiKeys.ovhcloud = 'ovh-router-test'
             config.apiKeys.cerebras = 'cb-router-test'
             await withRouterTestServer(config, async ({ baseUrl, runtime }) => {
               const response = await postRouterChat(baseUrl)
@@ -3513,7 +3535,7 @@ describe('router daemon integration hardening', () => {
               assert.equal(response.status, 200)
               assert.equal(response.headers.get('x-fcm-router-model'), 'cerebras/gpt-oss-120b', 'must stay in the GPT family on another provider')
               assert.equal(payload.id, 'chatcmpl-family-hop')
-              assert.equal(nvidiaProvider.requests.length, 1, 'primary attempted once')
+              assert.equal(primaryProvider.requests.length, 1, 'primary attempted once')
               assert.equal(groqProvider.requests.length, 0, 'Qwen entry must be skipped by the family stage')
               assert.equal(cerebrasProvider.requests.length, 1, 'family alternative served the request')
 
@@ -3530,16 +3552,18 @@ describe('router daemon integration hardening', () => {
 
   // 📖 t8 - with familyFailover:false the behaviour must match the historical
   // set-order failover exactly (Qwen on groq is priority 2 and gets served).
+  // 📖 Same ovhcloud/gpt-oss-20b primary as the test above, for the same reason.
   it('keeps plain set-order failover when familyFailover is disabled (t8)', async () => {
-    await withMockProvider(() => ({ status: 503, body: { error: { message: 'maintenance' } } }), async (nvidiaProvider) => {
+    await withMockProvider(() => ({ status: 503, body: { error: { message: 'maintenance' } } }), async (primaryProvider) => {
       await withMockProvider(() => ({ body: { id: 'chatcmpl-set-order', choices: [{ message: { role: 'assistant', content: 'ok' } }] } }), async (groqProvider) => {
         await withMockProvider(() => ({ body: { id: 'should-not-serve-cerebras', choices: [{ message: { role: 'assistant', content: 'ok' } }] } }), async (cerebrasProvider) => {
-          await withSourceUrls({ nvidia: nvidiaProvider.url, groq: groqProvider.url, cerebras: cerebrasProvider.url }, async () => {
+          await withSourceUrls({ ovhcloud: primaryProvider.url, groq: groqProvider.url, cerebras: cerebrasProvider.url }, async () => {
             const config = buildRouterTestConfig([
-              { provider: 'nvidia', model: 'openai/gpt-oss-20b', priority: 1 },
+              { provider: 'ovhcloud', model: 'gpt-oss-20b', priority: 1 },
               { provider: 'groq', model: 'qwen/qwen3.8-27b', priority: 2 },
               { provider: 'cerebras', model: 'gpt-oss-120b', priority: 3 },
             ], { familyFailover: false })
+            config.apiKeys.ovhcloud = 'ovh-router-test'
             config.apiKeys.cerebras = 'cb-router-test'
             await withRouterTestServer(config, async ({ baseUrl, runtime }) => {
               const response = await postRouterChat(baseUrl)
@@ -3548,7 +3572,7 @@ describe('router daemon integration hardening', () => {
               assert.equal(response.status, 200)
               assert.equal(response.headers.get('x-fcm-router-model'), 'groq/qwen/qwen3.8-27b', 'must follow plain set order (priority 2)')
               assert.equal(payload.id, 'chatcmpl-set-order')
-              assert.equal(nvidiaProvider.requests.length, 1)
+              assert.equal(primaryProvider.requests.length, 1)
               assert.equal(groqProvider.requests.length, 1)
               assert.equal(cerebrasProvider.requests.length, 0)
 
@@ -4592,7 +4616,7 @@ describe('router daemon integration hardening', () => {
       const forbiddenAddResp = await fetch(`${baseUrl}/api/router/sets/test-set/models`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'origin': 'https://evil.example.com' },
-        body: JSON.stringify({ provider: 'nvidia', model: 'openai/gpt-oss-20b' }),
+        body: JSON.stringify({ provider: 'nvidia', model: 'nvidia/nemotron-3-ultra-550b-a55b' }),
       })
       assert.equal(forbiddenAddResp.status, 403)
 

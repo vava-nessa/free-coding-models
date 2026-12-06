@@ -2,7 +2,7 @@
 
 # Provider Catalog
 
-**22 providers / 222 live models**, generated from [`sources.js`](../sources.js), the same catalog the TUI, the Web Dashboard and the Smart Model Router read. Counts update only when this script is re-run, so they always match the shipped catalog.
+**21 providers / 188 live models**, generated from [`sources.js`](../sources.js), the same catalog the TUI, the Web Dashboard and the Smart Model Router read. Counts update only when this script is re-run, so they always match the shipped catalog.
 
 Sign up on any one provider to grab a free API key: **one key is enough to start**. Add more at any time from inside the app (press `P` in the TUI, or the Web Dashboard Settings page). A few providers (`Kilo`, `LLM7`, OVHcloud sandbox) even answer without a key, with tighter shared limits.
 
@@ -26,28 +26,27 @@ Two caveats worth knowing: free tiers get smaller or disappear over time (the au
 
 | Provider | Live models | Best tier | Free tier | Env var |
 |----------|-------------|-----------|-----------|---------|
-| [Pollinations AI](https://enter.pollinations.ai) | 33 | S+ | Free start · one-time Quest credit · key required | `POLLINATIONS_API_KEY` |
-| [Ollama Cloud](https://ollama.com/settings/keys) | 20 | S+ | Limited · monthly starter-model allowance · eligibility unverified | `OLLAMA_API_KEY` |
-| [NVIDIA NIM](https://build.nvidia.com) | 17 | S+ | Free · 1000 req/month | `NVIDIA_API_KEY` |
-| [OVHcloud AI](https://endpoints.ai.cloud.ovh.net) | 17 | S+ | Free anonymous sandbox · 2 RPM · keyed access is paid | `OVH_AI_ENDPOINTS_ACCESS_TOKEN` |
+| [Pollinations AI](https://enter.pollinations.ai) | 35 | S+ | Free start · one-time Quest credit · key required | `POLLINATIONS_API_KEY` |
+| [OVHcloud AI](https://endpoints.ai.cloud.ovh.net) | 19 | S+ | Free anonymous sandbox · 2 RPM · keyed access is paid | `OVH_AI_ENDPOINTS_ACCESS_TOKEN` |
 | [Alibaba DashScope](https://modelstudio.console.alibabacloud.com) | 15 | S+ | 1M tokens/model · 90 days (Singapore) | `DASHSCOPE_API_KEY` |
-| [Kilo](https://kilo.ai) | 14 | S+ | Free · no key needed | `KILO_API_KEY` |
-| [OpenRouter](https://openrouter.ai/keys) | 12 | S+ | 50 free req/day · 1000 with $10 credit | `OPENROUTER_API_KEY` |
+| [Kilo](https://kilo.ai) | 12 | S+ | Free · no key needed | `KILO_API_KEY` |
+| [NVIDIA NIM](https://build.nvidia.com) | 12 | S+ | Free · 1000 req/month | `NVIDIA_API_KEY` |
 | [Scaleway](https://console.scaleway.com/iam/api-keys) | 12 | S+ | 1M free tokens | `SCALEWAY_API_KEY` |
 | [Cloudflare AI](https://dash.cloudflare.com) | 11 | S | Free · 10k neurons/day | `CLOUDFLARE_API_TOKEN` |
-| [OpencodeZen](https://opencode.ai/auth) | 11 | S+ | Free in OpenCode only · account-bound, no key unlock | `OPENCODE_ZEN_API_KEY` |
-| [Google AI](https://aistudio.google.com/apikey) | 8 | S+ | Free · Gemini quotas vary by model | `GOOGLE_API_KEY` |
-| [Requesty](https://app.requesty.ai/api-keys) | 8 | S+ | Free · 200 req/day · no card | `REQUESTY_API_KEY` |
-| [Routeway](https://routeway.ai) | 8 | S+ | Free :free models only | `ROUTEWAY_API_KEY` |
-| [SiliconFlow](https://cloud.siliconflow.cn/account/ak) | 7 | S+ | Free · 7 models @ $0 · 1000 RPM · real-name verification | `SILICONFLOW_API_KEY` |
+| [OpenRouter](https://openrouter.ai/keys) | 11 | S+ | 50 free req/day · 1000 with $10 credit | `OPENROUTER_API_KEY` |
+| [OpencodeZen](https://opencode.ai/auth) | 9 | S+ | Free in OpenCode only · account-bound, no key unlock | `OPENCODE_ZEN_API_KEY` |
+| [Google AI](https://aistudio.google.com/apikey) | 7 | S+ | Free · Gemini quotas vary by model | `GOOGLE_API_KEY` |
+| [SiliconFlow](https://cloud.siliconflow.cn/account/ak) | 7 | S+ | Free · 7 models @ $0 · 1000 RPM (500 RPM on Xing4.1-Preview) · real-name verification | `SILICONFLOW_API_KEY` |
 | [OrcaRouter](https://www.orcarouter.ai) | 6 | S+ | Free · 5 $0 models + router · 10 rpm · 50 req/day | `ORCAROUTER_API_KEY` |
+| [Routeway](https://routeway.ai) | 6 | B+ | Free :free models only | `ROUTEWAY_API_KEY` |
 | [Runcrate](https://www.runcrate.ai/inference/free?utm_source=free-coding-models&utm_medium=directory&utm_campaign=gpu_pricing) | 6 | S+ | Free · GitHub account 30+ days · weekly allowance | `RUNCRATE_API_KEY` |
-| [LLM7](https://token.llm7.io) | 4 | A | Free · turbo tier only · no key needed | `LLM7_API_KEY` |
+| [Requesty](https://app.requesty.ai/api-keys) | 4 | S | Free · 200 req/day · no card | `REQUESTY_API_KEY` |
 | [Vercel AI Gateway](https://vercel.com/ai-gateway) | 4 | S+ | Free · $5 credits/30 days + $0 models · card required | `VERCEL_AI_GATEWAY_API_KEY` |
 | [Groq](https://console.groq.com/keys) | 3 | S | Free · 30 RPM per model | `GROQ_API_KEY` |
-| [SambaNova](https://cloud.sambanova.ai/apis) | 3 | S | Small dev tier · light use | `SAMBANOVA_API_KEY` |
+| [LLM7](https://token.llm7.io) | 3 | S | Free · turbo tier only · no key needed | `LLM7_API_KEY` |
+| [SambaNova](https://cloud.sambanova.ai/apis) | 3 | S+ | Small dev tier · light use | `SAMBANOVA_API_KEY` |
 | [Cerebras](https://cloud.cerebras.ai) | 2 | S | Free trial · $5 credits / 30 days · card required | `CEREBRAS_API_KEY` |
-| [cheapllm.shop](https://cheapllm.shop/signup) | 1 | S+ | Free · no rate limit during the beta · then 5k in / 1k out tokens/hour | `CHEAPLLM_API_KEY` |
+| [cheapllm.shop](https://cheapllm.shop/signup) | 1 | S+ | Free · beta ended · 25k in / 5k out tokens/hour · no card | `CHEAPLLM_API_KEY` |
 
 ## Tier scale
 
@@ -76,4 +75,4 @@ Not every model has a published Verified score: new releases often ship before t
 
 ## Providers removed from the catalog (and why)
 
-`iFlow` shut down on April 17, 2026. `Together AI`, `Perplexity API`, `DeepInfra`, `Replicate`, `Fireworks`, `Hyperbolic`, `Hugging Face`, `SiliconFlow` (later re-added), `Chutes AI` were removed because they are paid, trial-credit only, too tiny to be useful, unclear as a stable free API, or tool-specific rather than a generally usable free provider. `Mistral`, `Codestral` and `Novita` were retired on 2026-11-22: Mistral dropped its free Experiment plan and now needs activated billing, and none of the Novita zero-price routes exists in the live catalog any more. `Rovo` and `Gemini CLI` were removed as tool integrations (CLI-only, not generally usable free providers). Providers kept outside the core catalog live in [resources.md](./resources.md).
+`iFlow` shut down on April 17, 2026. `Together AI`, `Perplexity API`, `DeepInfra`, `Replicate`, `Fireworks`, `Hyperbolic`, `Hugging Face`, `SiliconFlow` (later re-added), `Chutes AI` were removed because they are paid, trial-credit only, too tiny to be useful, unclear as a stable free API, or tool-specific rather than a generally usable free provider. `Mistral`, `Codestral` and `Novita` were retired on 2026-11-22: Mistral dropped its free Experiment plan and now needs activated billing, and none of the Novita zero-price routes exists in the live catalog any more. `Ollama Cloud` was retired on 2026-12-03: its Free plan disappeared from the pricing page between the Wayback captures of 2026-10-26 and 2026-10-27, and every cloud model now bills per token. `Rovo` and `Gemini CLI` were removed as tool integrations (CLI-only, not generally usable free providers). Providers kept outside the core catalog live in [resources.md](./resources.md).

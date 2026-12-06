@@ -416,7 +416,7 @@ export const PROVIDERS: Provider[] = [
       '$5 monthly credits require a valid payment method. Zero-price models are limited-time promotions; availability after credit exhaustion is not documented.',
     subtleties: [
       'The OpenAI-compatible endpoint is `https://ai-gateway.vercel.sh/v1`.',
-      'Free promotions include `recursive/flint-v1.0`; a free suffix is not required.',
+      'Free promotions include `recursive/flint-v1.1` and `reflection/beam-contributor`; a free suffix is not required.',
     ],
     href: 'https://vercel.com/ai-gateway',
   },
@@ -440,16 +440,16 @@ export const PROVIDERS: Provider[] = [
   {
     slug: 'ollama-cloud',
     name: 'Ollama Cloud',
-    tagline: 'Monthly starter allowance; model eligibility unconfirmed',
+    tagline: 'Paid API, removed from the free catalog: no free plan left',
     signup: 'https://ollama.com',
     docs: 'https://docs.ollama.com/cloud',
     envVar: 'OLLAMA_API_KEY',
     baseUrl: 'https://ollama.com/v1',
     freeTier:
-      'A small monthly allowance covers starter models, but the eligible model list is not public. Other cloud usage is billed per token.',
+      'No free plan is left. The Free plan disappeared from the pricing page between the Wayback captures of 2026-10-26 and 2026-10-27, and every cloud model now bills per token (usage credits, or a Pro, Max or Team plan).',
     subtleties: [
-      'Session and weekly caps describe legacy plans; check the current account allowance.',
-      'Confirm that your selected model is covered before sending requests.',
+      'At audit time (2026-12-03) the live pricing page listed gpt-oss:20b at $0.07 input / $0.30 output and glm-5.3 at $1.40 / $4.40 per million tokens.',
+      'The download page says it plainly: cloud models need usage credits or a paid plan.',
     ],
     href: 'https://ollama.com',
   },

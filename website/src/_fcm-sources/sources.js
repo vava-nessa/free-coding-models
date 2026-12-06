@@ -33,6 +33,8 @@
  *   📖 Retired providers (mistral, codestral, novita) stay exported as empty arrays so
  *      provider-metadata/config imports keep working, but they are absent from the
  *      `sources` map since the 2026-11-22 audit.
+ *   📖 Same pattern for onomeo (2026-11-03) and ollama-cloud (2026-12-03 audit): exported as empty
+ *      arrays and commented out of the `sources` map.
  *   @exports sources — map of active free/free-limited providers, each with { name, url, models }
 
  *   @exports MODELS — flat array of [modelId, label, tier, sweScore, ctx, providerKey]
@@ -59,13 +61,13 @@ export const nvidiaNim = [
   ['stepfun-ai/step-5-preview', 'Step 5 Preview', 'S', '-', '1M'], // Added (2026-10-17 audit) — new StepFun flagship preview (600B/27B-active MoE), live on /v1/models, 1M ctx; mirrors the Step 5 rollout on other gateways
   // Removed (2026-09-28 audit re-check): deepseek-ai/deepseek-v4-pro, deepseek-ai/deepseek-v4-flash-0731, minimaxai/minimax-m2.7, stepfun-ai/step-3.7-flash, nvidia/nemotron-3-nano-30b-a3b re-appear in the public catalog but were all probed 410/404 here 2026-09-05..21 — ghost catalog entries again, still excluded (issue #181 policy)
   // Removed (2026-08-30): stepfun-ai/step-3.7-flash (Step 3.7 Flash) — 410 Gone per NVIDIA NIM TUI ping (no replacement listed; superseded by step-3.7-flash via Routeway `step-3.7-flash:free`)
-  ['nvidia/nemotron-3-ultra-550b-a55b', 'Nemotron 3 Ultra', 'S+', '71.9%', '1M'],
   ['poolside/laguna-xs-2.1', 'Laguna XS 2.1', 'S+', '70.9%', '262k'], // Added (2026-08-13)
   ['moonshotai/kimi-k3.1-pro', 'Kimi K3.1 Pro', 'S+', '-', '1M'], // Replaced (2026-11-22 audit): moonshotai/kimi-k2.6 -> moonshotai/kimi-k3.1-pro (Kimi K3.1 Pro) - K2.6 delisted from the live catalog; K3.1 Pro is the current hosted Moonshot entry (1M ctx), no published SWE-bench Verified yet
   ['minimaxai/minimax-m3.1-flash', 'MiniMax M3.1 Flash', 'S+', '-', '262k'], // Added (2026-11-03 audit) — new Oct 2026 hosted model, live on /v1/models + build.nvidia.com; DeepSWE v1.1 73.7%, no published SWE-bench Verified
   ['mistralai/mistral-large-4-1t-a52b', 'Mistral Large 4', 'S+', '-', '262k'], // Added (2026-11-03 audit) — new hosted 1T MoE flagship, live on /v1/models + build.nvidia.com
-  ['meta/muse-glimmer-30b', 'Muse Glimmer 30B', 'S+', '76.0%', '131k'], // Added (2026-09-02); Fixed (2026-11-22 audit): sweScore '-' -> '76.0%' and tier B+ -> S+ (Meta official model card, high reasoning); ctx 131k unchanged
+  // Removed (2026-12-03 audit): meta/muse-glimmer-30b (Muse Glimmer 30B) - NVIDIA end of life 2026-11-24: 410 Gone on the keyless 1-token chat probe, id absent from /v1/models, deprecation banner on the build.nvidia.com page; leaves the catalog (the Routeway and Requesty rows are removed the same day)
   // Removed (2026-09-21): deepseek-ai/deepseek-v4-pro-0813 (DeepSeek V4 Pro) — 410 Gone on live probe: end of life 2026-09-14T08:00:00Z; absent from /v1/models
+  ['thinkingmachines/inkling-2-small', 'Inkling 2 Small', 'S+', '-', '1M'], // Added (2026-12-03 audit) - Free Endpoint live since 2026-11-30 (build.nvidia.com page with an endpointName payload, 401 on the keyless chat probe, so alive), 1M ctx, 594B total / 17B-active MoE; DeepSWE v1.1 72.1% but no SWE-bench Verified, so S+ is a class estimate
   // ── S tier — SWE-bench Verified 60–70% ──
   // Removed (2026-09-05): openai/gpt-oss-120b (GPT OSS 120B) - NVIDIA deprecation notice on model page: API deprecated on 09/02/2026 and no longer supported
   // Removed (2026-07-27): meta/llama-4-maverick-17b-128e-instruct (Llama 4 Maverick) — EOL 2026-07-27 (HTTP 410 Gone)
@@ -77,21 +79,22 @@ export const nvidiaNim = [
   // Removed (2026-10-10 audit): moonshotai/kimi-k2.6 (Kimi K2.6) — catalog page 404 again and absent from the build.nvidia.com hosted list; only a stale entry lingers in the public /v1/models union. The 2026-09-29 "listed + 401 probe" re-add was the weak signal; page 404 is authoritative (same evidence pattern as the 2026-09-05 removal). Replacement: moonshotai/kimi-k3
   // Removed (2026-07-27): deepseek-ai/deepseek-v3.2 (DeepSeek V3.2) — HTTP 404
   // Removed (2026-09-21): qwen/qwen3-coder-480b-a35b-instruct (Qwen3 Coder 480B) — 410 Gone on live probe: end of life 2026-06-11; the 2026-09-15 re-add was erroneous (model was never alive on NIM in September). Free 480B coder is still on DashScope as qwen3-coder-480b-a35b-instruct
+  ['nvidia/nemotron-3-ultra-550b-a55b', 'Nemotron 3 Ultra', 'S', '69.7%', '1M'], // Fixed (2026-12-03 audit): sweScore '71.9%' -> '69.7%' and tier 'S+' -> 'S' (served-checkpoint rule: build.nvidia.com describes the served model as the NVFP4 checkpoint and its table reads 69.7 NVFP4 against 71.9 BF16, so every row of this model now stores 69.7% in the S band)
   // ── A+ tier — SWE-bench Verified 50–60% ──
   // Removed (2026-07-27): mistralai/mistral-large-3-675b-instruct-2512 (Mistral Large 675B) — EOL 2026-07-23 (HTTP 410 Gone)
-  ['nvidia/nemotron-3-super-120b-a12b', 'Nemotron 3 Super', 'S', '60.5%', '1M'],
-  ['nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'Nemotron 3 Omni', 'A+', '52.0%', '262k'], // Fixed (2026-09-21): ctx '256k' → '262k' (official contextLength 262144)
+  // Removed (2026-12-03 audit): nvidia/nemotron-3-super-120b-a12b (Nemotron 3 Super) - NVIDIA end of life 2026-10-03: 410 Gone on the keyless chat probe, id absent from /v1/models, deprecation banner on the model page; leaves the catalog (Cloudflare retired its own row on 2026-11-20 and Requesty keeps paid DeepInfra routes only)
+  ['nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'Nemotron 3 Omni', 'A+', '-', '262k'], // Fixed (2026-09-21): ctx '256k' → '262k' (official contextLength 262144) // Fixed (2026-12-03 audit): sweScore '52.0%' -> '-' (no official SWE-bench Verified on the model card or the tech report; the 52.0% entered the catalog in the 2026-05-04 bulk commit without a source, same null on the openrouter row)
   // Removed (2026-07-27): meta-llama/llama-4-scout-17b-16e-instruct (Llama 4 Scout) — HTTP 404
   // Removed (2026-08-30): nvidia/llama-3.3-nemotron-super-49b-v1.5 (Llama 3.3 Nemotron Super 49B) — 410 Gone per NVIDIA NIM TUI ping
   // Removed (2026-09-21): minimaxai/minimax-m3 (MiniMax M3 Preview) — 410 Gone on live probe: end of life 2026-09-09T09:00:00Z (same EOL already documented in-file on 2026-09-09; the 2026-09-15 re-add was erroneous)
   ['nvidia/nemotron-3.5-lightning-30b-a3b', 'Nemotron 3.5 Lightning 30B', 'A+', '52.8%', '1M'],
   // ── A tier — SWE-bench Verified 40–50% ──
   // Removed (2026-09-05): nvidia/nemotron-nano-3-30b-a3b (Nemotron Nano 30B) - Model page returns 404 and model is absent from the NVIDIA model catalog; superseded by Nemotron 3.5 Lightning
-  ['deepseek-ai/deepseek-v4.1-flash', 'DeepSeek V4.1 Flash', 'S+', '-', '1M'], // Added (2026-09-29 audit) — live on NIM, 552B/8B-active MoE, ctx 1M per NVIDIA docs; DeepSWE v1.1 74.2 + Terminal-Bench 2.1 90.6, no published SWE-bench Verified (score '-' pending)
+  // Removed (2026-12-03 audit): deepseek-ai/deepseek-v4.1-flash (DeepSeek V4.1 Flash) - NVIDIA end of life 2026-11-16: 410 Gone on the keyless chat probe, id absent from /v1/models; still free on OpenCode Zen, OrcaRouter, Qwen (DashScope), Pollinations and Runcrate
   // Removed (2026-10-10 audit): nvidia/nemotron-nano-3-30b-a3b (Nemotron Nano 3 30B) — catalog page 404 under every id variant, absent from the hosted list; replaced in the 30B A3B class by nemotron-3.5-lightning. 2026-09-29 re-add reversed (same ghost-entry pattern as issue #181)
   // Removed (2026-10-10 audit): mistralai/codestral-22b-instruct-v0.1 (Codestral 22B) — catalog page 404, old v0.1 retired from NIM, no newer Codestral hosted; use Codestral `codestral-2508` via Mistral LP
-  ['openai/gpt-oss-20b', 'GPT OSS 20B', 'S', '60.7%', '131k'], // Fixed (2026-11-22 audit): sweScore '50.3%' -> '60.7%' (official high-reasoning card) and tier A+ -> S; ctx 131k confirmed
-  ['google/gemma-4-31b-it', 'Gemma 4 31B', 'A+', '52.0%', '262k'], // Fixed (2026-09-21): ctx '256k' → '262k' (official contextLength 262144)
+  // Removed (2026-12-03 audit): openai/gpt-oss-20b (GPT OSS 20B) - NVIDIA end of life 2026-11-18: 410 Gone on the keyless chat probe, id absent from /v1/models; still free on Groq, Cloudflare, OVHcloud and LLM7
+  // Removed (2026-12-03 audit): google/gemma-4-31b-it (Gemma 4 31B) - NVIDIA end of life 2026-11-24: 410 Gone on the keyless chat probe, id absent from /v1/models; still free on SambaNova, OpenRouter and Requesty
   // Removed (2026-08-30): mistralai/mistral-large-2-instruct (Mistral Large 2) — 404 NOT FOUND per NVIDIA NIM TUI ping (model not in NIM catalog; use Mistral LP `mistral-large-2512`)
   // Removed (2026-07-27): qwen/qwen2.5-coder-32b-instruct (Qwen2.5 Coder 32B) — EOL 2026-05-12 (HTTP 410 Gone)
   // Removed (2026-07-27): deepseek-ai/deepseek-r1 (DeepSeek R1) — HTTP 404
@@ -109,7 +112,7 @@ export const nvidiaNim = [
   // ── B+ tier — SWE-bench Verified 30–35% ──
   // Removed (2026-07-27): mistralai/ministral-14b-instruct-2512 (Ministral 14B) — EOL 2026-07-27 (HTTP 410 Gone)
   // Removed (2026-08-30): thinkingmachines/inkling (Inkling) — 410 Gone per NVIDIA NIM TUI ping (per Model Deprecation Request 378412)
-  ['google/diffusiongemma-26b-a4b-it', 'DiffusionGemma 26B', 'B+', '-', '262k'], // Fixed (2026-09-21): ctx '256k' → '262k' (official contextLength 262144)
+  // Removed (2026-12-03 audit): google/diffusiongemma-26b-a4b-it (DiffusionGemma 26B) - NVIDIA end of life 2026-11-12: 410 Gone on the keyless chat probe, id absent from /v1/models; leaves the catalog (no other free row existed)
   ['nvidia/nemotron-3.5-bolt-e4b', 'Nemotron 3.5 Bolt E4B', 'B+', '-', '64k'], // Added (2026-11-03 audit) — new lightweight edge model, live on /v1/models + build.nvidia.com
   // ── B tier — SWE-bench Verified 20–30% ──
   // Removed (2026-09-05): meta/llama-3.2-11b-vision-instruct (Llama 3.2 11B Vision) - Model page on build.nvidia.com has no hosted endpoint at all (no Free Endpoint, no Partner Endpoint, no endpointData payload); docs page remains but the free API endpoint is gone
@@ -151,13 +154,19 @@ export const cerebras = [
 export const sambanova = [
   // ── S+ tier ──
   // Audit (2026-11-22): gpt-oss-120b and gemma-4-31B-it have documented free access; MiniMax-M3.1-Flash is retained pending eligibility confirmation (DeepSeek-V3.1/V3.2 and Llama 3.3 70B retired, see below). No GLM addition: free eligibility is unproven
+  // Audit (2026-12-03): all 3 ids alive (401 on the keyless chat probe, ctx match). Free-tier caveat, unresolved
+  // without a key: the official rate-limits page still defines a no-card Free Tier (20 RPM / 20 RPD / 200K TPD) for
+  // gpt-oss-120b and gemma-4-31B-it, but the plans page dropped its signup credits between the 2026-07-14 and
+  // 2026-08-03 Wayback captures and 2 user reports mention HTTP 402 PAYMENT_METHOD_REQUIRED on fresh accounts
+  // (researcher-reported, not reproduced by the master); MiniMax-M3.1-Flash sits in neither tier table. Settle
+  // it with one keyed call per id on a no-card account.
+  ['MiniMax-M3.1-Flash',                   'MiniMax M3.1 Flash', 'S+',  '-',     '1M'], // Added (2026-11-03 audit) — new Preview model (released 2026-10-19) in the docs catalog, fills the MiniMax slot left by M2.7's 2026-10-01 deprecation; text+image, 1M ctx // Fixed (2026-12-03 audit): tier 'S' -> 'S+' (one tier per model: the same model is S+ on nvidia and pollinations)
   // ── S tier ──
   // Removed (2026-11-22 audit): DeepSeek-V3.1 - retired 2026-11-03 per the official deprecations page and absent from the public /v1/models
   // Removed (2026-11-22 audit): DeepSeek-V3.2 - retired 2026-11-03 per the official deprecations page and absent from the public /v1/models
   ['gpt-oss-120b',                         'GPT OSS 120B',       'S',  '62.4%', '131k'], // Fixed (2026-07-27): ctx '128k' → '131k'
-  ['MiniMax-M3.1-Flash',                   'MiniMax M3.1 Flash', 'S',  '-',     '1M'], // Added (2026-11-03 audit) — new Preview model (released 2026-10-19) in the docs catalog, fills the MiniMax slot left by M2.7's 2026-10-01 deprecation; text+image, 1M ctx
   // ── A tier ──
-  ['gemma-4-31B-it',                       'Gemma 4 31B',        'A+',  '52.0%', '131k'], // Fixed (2026-07-27): ctx '128k' → '131k'
+  ['gemma-4-31B-it',                       'Gemma 4 31B',        'A+',  '52.0%', '131k'], // Fixed (2026-07-27): ctx '128k' → '131k' // Note (2026-12-03 audit): the 52.0% is not a Google figure (Google publishes no SWE-bench Verified for Gemma 4): it is Alibaba's published run on the Qwen3.6 card, kept as a sourced third-party measurement
   // ── A- tier ──
   // Removed (2026-11-22 audit): Meta-Llama-3.3-70B-Instruct - retired 2026-11-17 per the official deprecations page and absent from the public /v1/models
   // ── B+ tier ──
@@ -175,32 +184,33 @@ export const sambanova = [
 // 📖 API keys at https://openrouter.ai/keys
 export const openrouter = [
   // ── S+ tier — SWE-bench Verified ≥70% ──
-  ['nvidia/nemotron-3-ultra-550b-a55b:free', 'Nemotron 3 Ultra', 'S+', '71.9%', '1M'],
   // Removed (2026-11-03 audit): poolside/laguna-xs-2.1:free (Poolside Laguna XS 2.1) — fully delisted from OpenRouter (zero poolside/laguna entries remain in the live catalog, free or paid); replacement: recursive/flint-v1.0:free (added below)
   // Removed (2026-11-03 audit): poolside/laguna-s-2.1:free (Poolside Laguna S 2.1) — fully delisted from OpenRouter (zero poolside/laguna entries remain in the live catalog, free or paid); replacement: recursive/flint-v1.0:free (added below)
   // Removed (2026-11-22 audit): xingchen-agi/xing4.0-29b-a4b:free (Xing4.0 29B A4B) - absent from the live catalog and its free endpoint is empty
-  ['recursive/flint-v1.0:free', 'Recursive Flint', 'S+', '74.2%', '262k'], // Added (2026-11-03 audit) — new :free coding model (40B MoE, 2.5B active, purpose-built for coding agents), SWE-bench Verified 74.2% per the published card; fills the delisted Poolside Laguna slots
+  // Removed (2026-12-03 audit): recursive/flint-v1.0:free (Recursive Flint) - route dead and base id gone from OpenRouter, superseded by Flint 1.1 the same day; replacement: recursive/flint-v1.1:free (added below)
   // Removed (2026-09-15): minimax/minimax-m2.7:free (MiniMax M2.7) — no longer free on OpenRouter
   // Removed (2026-09-15): minimax/minimax-m3:free (MiniMax M3) — no longer free on OpenRouter
   // Removed (2026-09-28 audit): z-ai/glm-5.2:free (GLM-5.2) — gone from the live :free catalog (now paid-only)
+  ['recursive/flint-v1.1:free', 'Recursive Flint 1.1', 'S+', '76.6%', '262k'], // Added (2026-12-03 audit) - new :free route, $0/$0 on 1 live endpoint via Recursive, replaces flint-v1.0:free; SWE-bench Verified 76.6% per the HF card (mini-swe-agent, pass@1 over 5 runs), 262,144 ctx
   // ── S tier — SWE-bench Verified 60–70% ──
   // Removed (2026-11-22 audit): cohere/north-mini-code:free (North Mini Code) - absent from the live catalog and its free endpoint is empty
   // Removed (2026-11-03 audit): nvidia/nemotron-3-super-120b-a12b:free (Nemotron 3 Super) — :free variant delisted; the paid variant remains ($0.30/M prompt, ctx now 1M); replacement: nvidia/nemotron-3.5-super-vl:free
   // Removed (2026-10-17 audit): inclusionai/ling-3.1-flash (Ling 3.1 Flash) — no longer $0/$0: now bills $0.075/M in + $0.225/M out with no :free variant; reverses the 2026-10-10 add
   // Removed (2026-10-10 audit): qwen/qwen3.8-27b:free (Qwen3.8 27B) — deleted from the live :free catalog (Kilo mirror dropped it the same day); no free Qwen replacement
+  ['nvidia/nemotron-3-ultra-550b-a55b:free', 'Nemotron 3 Ultra', 'S', '69.7%', '1M'], // Fixed (2026-12-03 audit): sweScore '71.9%' -> '69.7%' and tier 'S+' -> 'S' (served-checkpoint rule: build.nvidia.com describes the served model as the NVFP4 checkpoint and its table reads 69.7 NVFP4 against 71.9 BF16, so every row of this model now stores 69.7% in the S band)
   // ── A+ tier — SWE-bench Verified 50–60% ──
-  ['nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', 'Nemotron 3 Omni', 'A+', '52.0%', '256k'],
+  ['nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', 'Nemotron 3 Omni', 'A+', '-', '256k'], // Fixed (2026-12-03 audit): sweScore '52.0%' -> '-' (no official SWE-bench Verified anywhere for this model (unsourced-score rule); tier A+ kept as the class estimate, same null on the nvidia row)
   ['nvidia/nemotron-3.5-super-vl:free', 'Nemotron 3.5 Super VL', 'S+', '71.1%', '1M'], // Added (2026-10-17 audit) — new :free entry, 1M ctx per the live API; SWE score follows the same model on NVIDIA NIM (71.07% rounded per family reads), S+ on the documented scale
-  ['google/gemma-4-31b-it:free', 'Gemma 4 31B', 'A+', '52.0%', '262k'],
-  ['google/gemma-4-26b-a4b-it:free', 'Gemma 4 26B MoE', 'A', '38.0%', '262k'],
+  ['google/gemma-4-31b-it:free', 'Gemma 4 31B', 'A+', '52.0%', '262k'], // Note (2026-12-03 audit): the 52.0% is not a Google figure (Google publishes no SWE-bench Verified for Gemma 4): it is Alibaba's published run on the Qwen3.6 card, kept as a sourced third-party measurement
+  ['google/gemma-4-26b-a4b-it:free', 'Gemma 4 26B MoE', 'A-', '-', '262k'], // Fixed (2026-12-03 audit): sweScore '38.0%' -> '-' and tier 'A' -> 'A-' (38.0% is unsourced (Google publishes no SWE-bench Verified for Gemma 4), so the score is nulled and the tier drops to A- like the cloudflare, ovhcloud and scaleway rows for the same model; the row stays in place because this block has no A- section)
   ['baidu/ernie-5.5-flash-preview:free', 'Baidu ERNIE 5.5 Flash Preview', 'A', '-', '1M'], // Added (2026-11-22 audit) - new :free route, $0/$0 on the public endpoint, no published SWE-bench Verified (tier provisional)
   ['liquid/lfm-3-1.7b:free', 'LiquidAI LFM3-1.7B', 'A', '43.4%', '262k'], // Added (2026-11-22 audit) - new :free route, SWE-bench Verified 43.4% per the LiquidAI model card
   ['particle-ai/particle-1:free', 'Particle 1', 'A-', '-', '1M'], // Added (2026-11-22 audit) - new :free route, $0/$0 on the public endpoint, no published SWE-bench Verified (tier provisional)
   // Removed (2026-09-28 audit): nex-agi/nex-n2.5-pro:free — nex-agi dropped from the live :free catalog entirely
+  ['nvidia/nemotron-3.5-lightning:free', 'NVIDIA Nemotron 3.5 Lightning', 'A+', '52.8%', '1M'], // Fixed (2026-12-03 audit): sweScore '-' -> '52.8%' and tier 'B+' -> 'A+' (NVIDIA model card, NVFP4 checkpoint 52.80 (BF16 51.56 lands in the same band); same fix as the other rows of this model)
   // ── B+ tier — SWE-bench Verified 30–35% ──
   // Removed (2026-11-22 audit): liquid/lfm-2.5-2.6b:free (LFM2.5-2.6B) - absent from the live catalog, replaced by liquid/lfm-3-1.7b:free
-  ['nvidia/nemotron-3.5-lightning:free', 'NVIDIA Nemotron 3.5 Lightning', 'B+', '-', '1M'],
-  ['inclusionai/ling-3.2-flash:free', 'Ling 3.2 Flash', 'B+', '-', '1M'], // Added (2026-11-22 audit) - new :free route, $0/$0 on the public endpoint, no published SWE-bench Verified (tier provisional)
+  // Removed (2026-12-03 audit): inclusionai/ling-3.2-flash:free (Ling 3.2 Flash) - route dead, no free replacement in the family (ling-3.2-air is paid); added 2026-11-22, lived under 3 weeks; leaves the catalog together with the Kilo row removed the same day
   // Removed (2026-09-29 audit): inclusionai/ling-3.0-flash-fin:free — :free variant gone from the live catalog, base id now bills $0.06/M prompt; replacement: inclusionai/ling-3.0-flash-sante:free
   // Removed (2026-11-22 audit): thinkingmachines/inkling:free (Inkling) - absent from the live catalog and its free endpoint is empty
   // Removed (2026-10-10 audit): inclusionai/ling-3.0-flash-sante:free — :free variant removed, base id now bills per-token; replacement: inclusionai/ling-3.1-flash ($0/$0)
@@ -259,7 +269,7 @@ export const scaleway = [
   ['deepseek-v4.1-flash-1017', 'DeepSeek V4.1 Flash', 'S+', '-', '256k'], // Fixed (2026-11-22 audit): id 'deepseek-v4.1-flash' -> 'deepseek-v4.1-flash-1017' per the official supported-models and pricing pages
   // Removed (2026-09-05): devstral-2-123b-instruct-2512 (Devstral 2 123B) - Deprecated 2026-07-01, End of Life 2026-08-01; after EOL the model is no longer accessible on Generative APIs Serverless
   // ── S tier — SWE-bench Verified 60–70% ──
-  ['qwen3.5-397b-a17b', 'Qwen3.5 400B VLM', 'S+', '76.2%', '250k'],
+  ['qwen3.5-397b-a17b', 'Qwen3.5 400B VLM', 'S+', '76.4%', '250k'], // Fixed (2026-12-03 audit): sweScore '76.2%' -> '76.4%' (column misread on the official card: the SWE-bench Verified row reads 76.4 under Qwen3.5-397B-A17B, 76.2 is the Gemini-3 Pro cell; same figure as the ovhcloud row)
   ['gpt-oss-120b', 'GPT OSS 120B', 'S', '62.4%', '128k'],
   ['mistral-medium-3.5-128b', 'Mistral Medium 3.5 128B', 'S+', '77.6%', '180k'], // Fixed (2026-07-27): ctx '256k' → '180k' (Serverless tier)
   // ── A+ tier — SWE-bench Verified 50–60% ──
@@ -269,14 +279,14 @@ export const scaleway = [
   ['qwen3.6-35b-a3b', 'Qwen3.6 35B MoE', 'S+', '73.4%', '256k'],
   // Removed (2026-11-03 audit): qwen3-coder-30b-a3b-instruct (Qwen3 Coder 30B) — the 2026-10-17 re-add did not survive: gone from the supported-models page again, requests route to qwen3.6-35b-a3b (EOL 2026-10-01 re-confirmed); replacement: qwen3.6-35b-a3b
   // Removed (2026-09-05): holo2-30b-a3b (Holo2 30B) - Deprecated 2026-07-09, End of Life 2026-08-09; after EOL the model is no longer accessible on Generative APIs Serverless
-  ['gemma-4-26b-a4b-it', 'Gemma 4 26B MoE', 'A+', '-', '256k'],
   // Removed (2026-09-02): gemma-4-31b-it (Gemma 4 31B IT) — Dedicated tier only, not available on Serverless
-  ['qwen3-235b-a22b-instruct-2507', 'Qwen3 235B', 'A', '45.2%', '250k'], // Restored (2026-09-05) — still Serverless per official docs (silently dropped by PR #178)
+  ['qwen3-235b-a22b-instruct-2507', 'Qwen3 235B', 'A', '-', '250k'], // Restored (2026-09-05) — still Serverless per official docs (silently dropped by PR #178) // Fixed (2026-12-03 audit): sweScore '45.2%' -> '-' (unsourced-score rule: Qwen publishes no SWE-bench Verified for this snapshot; tier A kept as the class estimate)
   ['qwen3.8-27b', 'Qwen3.8 27B', 'A+', '-', '256k'], // Added (2026-09-22) — new Serverless model on the official catalog (agentic/coding optimized)
   // ── A- tier — SWE-bench Verified 35–40% ──
-  ['llama-3.3-70b-instruct', 'Llama 3.3 70B', 'B', '22.0%', '100k'], // Fixed (2026-08-13): ctx '128k' → '100k' (Serverless tier per official catalog)
+  ['llama-3.3-70b-instruct', 'Llama 3.3 70B', 'B', '-', '100k'], // Fixed (2026-08-13): ctx '128k' → '100k' (Serverless tier per official catalog) // Fixed (2026-12-03 audit): sweScore '22.0%' -> '-' (unsourced-score rule: no official SWE-bench Verified on the Meta card, the 22.0% mirrored the ovhcloud figure nulled the same day; tier B kept as the class estimate)
+  ['gemma-4-26b-a4b-it', 'Gemma 4 26B MoE', 'A-', '-', '256k'], // Fixed (2026-12-03 audit): tier 'A+' -> 'A-' (one tier per model: the same model is A- on cloudflare and ovhcloud)
   // ── B+ tier — SWE-bench Verified 30–35% ──
-  ['mistral-small-3.2-24b-instruct-2506', 'Mistral Small 3.2', 'B', '20.0%', '128k'],
+  ['mistral-small-3.2-24b-instruct-2506', 'Mistral Small 3.2', 'B', '-', '128k'], // Fixed (2026-12-03 audit): sweScore '20.0%' -> '-' (unsourced-score rule: no vendor figure and no independent run anywhere; tier B kept as the class estimate)
   // ⚠️ DEPRECATED - Scaleway EOL 2026-10-01
   // Removed (2026-09-15): pixtral-12b-2409 (Pixtral 12B) — Deprecated 2026-07-01, EOL 2026-10-01; replacement: mistral-small-3.2-24b-instruct-2506
   // ── B tier — SWE-bench Verified 20–30% ──
@@ -286,16 +296,17 @@ export const scaleway = [
 // 📖 Google AI Studio source - https://aistudio.google.com
 // 📖 OpenAI-compatible endpoint exposes Gemini models; free quotas vary by model and region.
 export const googleai = [
+  ['gemini-4-hydrogen',                         'Gemini 4 Hydrogen',            'S+', '-',         '1M'], // Added (2026-12-03 audit) - stable since 2026-11-12 and "Free of charge" on the Free Tier (https://ai.google.dev/gemini-api/docs/pricing#gemini-4-hydrogen), unified 1M ctx, the chat model in all 7 OpenAI compatibility examples; no SWE-bench Verified (the DeepMind card reports SWE-sweep and Terminal-Bench 4.1), so S+ is a class estimate from Google positioning it as the recommended upgrade from 3.8 Flash
   ['gemini-3.8-flash',                          'Gemini 3.8 Flash',             'S+', '80.0%',     '1M'], // Added (2026-09-02) — free tier per official pricing page; Fixed (2026-11-03 audit): sweScore '-' → '80.0%' (SWE-bench Verified per the Vals.ai leaderboard)
   // Removed (2026-11-03 audit): gemini-3.7-flash (Gemini 3.7 Flash) — deprecated 2026-10-08, endpoint auto-routes to gemini-3.8-flash (duplicate entry); replacement: gemini-3.8-flash
   ['gemini-3.6-flash',                          'Gemini 3.6 Flash',             'S+', '79.6%',     '1M'], // Added (2026-07-27); Fixed (2026-11-03 audit): sweScore '-' → '79.6%' (SWE-bench Verified per the Vals.ai leaderboard)
   // Removed (2026-11-03 audit): gemini-3.5-flash (Gemini 3.5 Flash) — deprecated 2026-10-08, endpoint auto-routes to gemini-3.6-flash (duplicate entry); replacement: gemini-3.6-flash
-  ['gemini-3.5-flash-lite',                     'Gemini 3.5 Flash Lite',        'S', '75.0%',      '1M'], // Added (2026-07-27); Fixed (2026-11-03 audit): sweScore '-' → '75.0%' (SWE-bench Verified per the Vals.ai leaderboard)
+  ['gemini-3.5-flash-lite',                     'Gemini 3.5 Flash Lite',        'S+', '75.0%',      '1M'], // Added (2026-07-27); Fixed (2026-11-03 audit): sweScore '-' → '75.0%' (SWE-bench Verified per the Vals.ai leaderboard) // Fixed (2026-12-03 audit): tier 'S' -> 'S+' (75.0% re-verified on the Vals.ai leaderboard and 70%+ is S+; sibling gemini-3-flash-preview with the same score is already S+)
   ['gemini-3.1-flash-lite',                     'Gemini 3.1 Flash Lite',        'S', '62.8%', '1M', null, '2027-05-07'], // ⚠️ DEPRECATED — shutdown 2027-05-07 (Google deprecation schedule, 2026-09-29 audit); 2026-11-03 audit: date moved into the 7th tuple element so the catalog auto-filters it
-  ['gemini-2.5-flash',                          'Gemini 2.5 Flash',             'A+', '54.0%', '1M', null, '2026-12-01'], // ⚠️ DEPRECATED — Google deprecation 2026-11-02, requests auto-route to gemini-3.5-flash-lite from 2026-12-01; closed to new users since 2026-09-18
-  ['gemini-2.5-flash-lite',                     'Gemini 2.5 Flash Lite',        'A',  '42.6%', '1M'], // Fixed (2026-11-22 audit): dropped the unfounded 2026-12-01 shutdown date, the official deprecations page lists no shutdown date for 2.5 Flash Lite; still closed to new users since 2026-09-18
+  // Removed (2026-12-03 audit): gemini-2.5-flash (Gemini 2.5 Flash) - shut down 2026-12-01: per https://ai.google.dev/gemini-api/docs/deprecations the id is now a pure alias routing to gemini-3.5-flash-lite, so the row only duplicated that model
+  ['gemini-2.5-flash-lite',                     'Gemini 2.5 Flash Lite',        'A',  '42.6%', '1M'], // Fixed (2026-11-22 audit): dropped the unfounded 2026-12-01 shutdown date, the official deprecations page lists no shutdown date for 2.5 Flash Lite; still closed to new users since 2026-09-18 // Note (2026-12-03 audit): kept: still free and not deprecated, but access is limited to users with prior Gemini 2.5 usage, so a fresh API key is most likely rejected (returning users only)
   ['gemini-3-flash-preview',                    'Gemini 3 Flash Preview',       'S+',  '75.0%', '1M'], // Restored (2026-09-05) — free tier confirmed per official pricing page; Fixed (2026-11-03 audit): sweScore '78.0%' → '75.0%' (Vals.ai leaderboard)
-  ['gemini-2.5-pro',                            'Gemini 2.5 Pro',               'S', '63.8%', '1M', null, '2026-12-01'], // ⚠️ DEPRECATED — Google deprecation 2026-11-02, requests auto-route to gemini-3.8-flash from 2026-12-01; closed to new users since 2026-09-18
+  // Removed (2026-12-03 audit): gemini-2.5-pro (Gemini 2.5 Pro) - shut down 2026-12-01: pure alias routing to gemini-3.8-flash since then, duplicate row
   // Removed (2026-09-02): gemini-3.1-pro-preview (Gemini 3.1 Pro Preview) — free tier "Not available" per official pricing page (rechecked 2026-09-05)
   // Removed (2026-09-21): gemini-3.1-pro-preview re-removed — the 2026-09-15 re-add resurrected a paid-only model (free tier "Not available" on the official pricing page since ~April 2026); best free alternative: gemini-3.5-flash
   // Removed (2026-09-05): gemini-2.0-flash — not listed on the official pricing page (PR #178 addition reverted)
@@ -335,7 +346,7 @@ export const zai = [
 // 📖 Qwen3-Coder models: optimized coding models with excellent SWE-bench scores
 export const qwen = [
   // ── S+ tier — SWE-bench Verified ≥70% ──
-  ['qwen3.7-max', 'Qwen3.7 Max', 'S+', '80.4%', '1M'],
+  // Removed (2026-12-03 audit): qwen3.7-max (Qwen3.7 Max) - free quota removed for new users on 2026-11-19: listed on the official "Removed free quotas" page and "No free quota" on the pricing page, still served pay-as-you-go only; replacement: qwen4-max (already listed)
   // Removed (2026-09-15): qwen3-max (Qwen3 Max) — unstable alias, legacy shutdown stream; replacement: qwen3.7-max
   // Removed (2026-11-22 audit): qwen3.6-plus - Singapore free trial quota removed for this id in the 2026-10-29 batch notice
   // Removed (2026-09-15): qwen3-235b-a22b (Qwen3 235B) — legacy base, Oct 10 2026 shutdown; replacement: qwen3.5-397b-a17b
@@ -346,6 +357,9 @@ export const qwen = [
   ['qwen3.8-2.4t-a95b', 'Qwen3.8 2.4T A95B', 'S+', '-', '1M'],
   // Removed (2026-11-22 audit): qwen3.8-max-0902 - snapshot max quota removed 2026-11-15, id no longer on the free billing page
   ['glm-5.3', 'GLM-5.3', 'S+', '-', '1M'], // Added (2026-11-03 audit) — third-party model now hosted on DashScope intl Model Studio
+  ['qwen3.6-flash', 'Qwen3.6 Flash', 'S+', '73.4%', '1M'], // Fixed (2026-12-03 audit): sweScore '60.0%' -> '73.4%' and tier 'A+' -> 'S+' (official Qwen3.6-35B-A3B announcement and card, which names qwen3.6-flash as its Model Studio API id (SWE-bench Verified 73.4); same figure as the scaleway and ovhcloud rows for qwen3.6-35b-a3b)
+  ['deepseek-v4.1-flash', 'DeepSeek V4.1 Flash', 'S+', '-', '1M'], // Added (2026-11-03 audit) — third-party DeepSeek now hosted on DashScope intl Model Studio; tier follows the same model on pollinations // Fixed (2026-12-03 audit): tier 'A+' -> 'S+' (one tier per model: the same model is S+ on opencode-zen, orcarouter, pollinations and runcrate (class estimate on every row, no official SWE-bench Verified))
+  ['deepseek-v4-flash-0731', 'DeepSeek V4 Flash 0731', 'S+', '-', '1M'], // Added (2026-12-03 audit) - 1M free tokens in Singapore on the pricing page updated 2026-12-03 and absent from the removal list (the undated deepseek-v4-flash lost its quota on 2026-10-29), 1M ctx from the family spec; no official SWE-bench Verified for the 0731 release (DeepSWE 54.4), tier S+ as the class estimate of the V4 Flash family (same class on scaleway, pollinations and orcarouter)
   // ── S tier — SWE-bench Verified 60–70% ──
   // Removed (2026-11-22 audit): qwen3.5-plus - free trial quota removed in the 2026-10-29 batch notice
   // Removed (2026-11-22 audit): kimi-k2.7-code - free trial quota removed in the 2026-10-29 batch notice
@@ -353,13 +367,10 @@ export const qwen = [
   // Removed (2026-10-10 audit): qwen3-coder-next (Qwen3 Coder Next) — retired 2026-10-10 per Alibaba decommissioning notice 1949 (the ⚠️ date below hit); replacement: qwen3.7-plus
   // Removed (2026-09-15): qwen3-coder-480b-a35b-instruct (Qwen3 Coder 480B) — legacy, superseded by qwen3-coder-next; replacement: qwen3-coder-next
   // Removed (2026-10-10 audit): qwen3-coder-480b-a35b-instruct (Qwen3 Coder 480B) — the 2026-09-21 re-add ended today: retired 2026-10-10 per Alibaba decommissioning notice 1949 (the ⚠️ date below hit); replacement: qwen3.7-plus
-  ['qwen3.8-27b', 'Qwen3.8 27B', 'S', '-', '1M'],
   // ── A+ tier — SWE-bench Verified 50–60% ──
-  ['qwen3.7-flash', 'Qwen3.7 Flash', 'A+', '-', '1M'], // Added (2026-07-27)
-  ['qwen3.6-flash', 'Qwen3.6 Flash', 'A+', '60.0%', '1M'],
-  ['qwen3.5-flash', 'Qwen3.5 Flash', 'S', '64.4%', '1M'],
+  // Removed (2026-12-03 audit): qwen3.7-flash (Qwen3.7 Flash) - free quota removed for new users on 2026-11-19, same notice; replacement: qwen3.8-flash (already listed)
+  ['qwen3.5-flash', 'Qwen3.5 Flash', 'S', '69.2%', '1M'], // Fixed (2026-12-03 audit): sweScore '64.4%' -> '69.2%' (official Qwen3.5-35B-A3B card, which calls Qwen3.5-Flash its hosted version; tier S kept (69.2% sits in the S band))
   // Removed (2026-11-22 audit): qwen3-coder-flash - free trial quota removed in the 2026-10-29 batch notice
-  ['deepseek-v4.1-flash', 'DeepSeek V4.1 Flash', 'A+', '-', '1M'], // Added (2026-11-03 audit) — third-party DeepSeek now hosted on DashScope intl Model Studio; tier follows the same model on pollinations
   // Removed (2026-10-10 audit): qwen3-vl-flash (Qwen3 VL Flash) — retired 2026-10-10 per Alibaba decommissioning notice 1950 (the ⚠️ date below hit); only qwen3-vl-plus survives in the VL tier; replacement: qwen3.6-flash
   ['qwen3-vl-plus', 'Qwen3 VL Plus', 'A+', '-', '256k'], // Added (2026-09-21) — on the official free billing page (1M-token free quota)
   // Removed (2026-10-10 audit): qwen3-coder-30b-a3b-instruct (Qwen3 Coder 30B A3B) — EOL 2026-10-10 per Alibaba decommissioning notice 1949 (the ⚠️ date below hit; same EOL hit Scaleway 2026-10-01); replacement: qwen3.7-plus
@@ -371,6 +382,8 @@ export const qwen = [
   // Removed (2026-09-15): qwen3-next-80b-a3b-instruct (Qwen3 Next 80B Instruct) — retired in 2026 legacy cleanup; replacement: qwen3.8-flash
   ['qwen3.8-flash', 'Qwen3.8 Flash', 'A+', '-', '1M'],
   // Removed (2026-10-10 audit): qwen3.8-flash-next (Qwen3.8 Flash Next) — phantom entry: 404 detail page, absent from the Model List product index, never appears in release lifecycle or retirement notices; replacement: qwen3.8-flash
+  ['qwen3.8-27b', 'Qwen3.8 27B', 'A+', '-', '1M'], // Fixed (2026-12-03 audit): tier 'S' -> 'A+' (one tier per model: the same model is A+ on groq, ovhcloud and scaleway)
+  ['deepseek-v4-pro-0813', 'DeepSeek V4 Pro 0813', 'A+', '-', '1M'], // Added (2026-12-03 audit) - 1M free tokens in Singapore on the pricing page updated 2026-12-03 and absent from the "Removed free quotas" list (only the undated deepseek-v4-pro lost its quota on 2026-11-15), 1M ctx; no official SWE-bench Verified (DeepSWE 62.7, Terminal-Bench 2.1 87.9), tier A+ provisional
   // ── A tier — SWE-bench Verified 40–50% ──
   // Removed (2026-11-22 audit): qwen3.5-27b - free trial quota removed in the 2026-10-29 batch notice
   // Removed (2026-09-15): qwen3-30b-a3b (Qwen3 30B A3B) — legacy, Oct 10 2026 shutdown; replacement: qwen3.5-35b-a3b
@@ -396,6 +409,7 @@ export const cloudflare = [
   // Removed (2026-09-21): @cf/zai-org/glm-5.2, @cf/deepseek-ai/deepseek-v4-pro-0813, @cf/deepseek-ai/deepseek-v4-flash-0731, @cf/moonshotai/kimi-k2.7-code, @cf/moonshotai/kimi-k2.6 re-removed — all five carry the "Paid access required: not available through standard Workers Free billing" badge on their official docs pages; the 2026-09-15 re-adds regressed the 2026-09-05 paid-only policy
   // ── A+ tier — SWE-bench Verified 50–60% ──
   // Removed (2026-11-22 audit): @cf/nvidia/nemotron-3-120b-a12b (Nemotron 3 Super) - retired 2026-11-20 per the official planned-model-deprecations changelog; the model page carries the Deprecated badge
+  ['@cf/qwen/qwen3.8-27b', 'Qwen3.8 27B', 'A+', '-', '262k'], // Fixed (2026-12-03 audit): tier 'A-' -> 'A+' (one tier per model: the same model is A+ on groq, ovhcloud, scaleway and qwen)
   // ── A tier — SWE-bench Verified 40–50% ──
   // Removed (2026-09-28 audit): @cf/meta/llama-4-scout-17b-16e-instruct (Llama 4 Scout) — no longer in the Workers AI catalog
   // Removed (2026-11-22 audit): @cf/qwen/qwen3-30b-a3b-fp8 (Qwen3 30B MoE) - retired 2026-11-20 per the official planned-model-deprecations changelog; Deprecated badge on the model page
@@ -406,9 +420,8 @@ export const cloudflare = [
   // Audit (2026-11-22): qwq-32b + deepseek-r1-distill-qwen-32b were themselves retired 2026-11-20 per the planned-deprecations changelog, so the 2026-09-29 "still listed free" note is obsolete
   // Audit (2026-09-28): the catalog also lists @cf/zai-org/glm-5.3-flash, @cf/moonshotai/kimi-k2.7-code, @cf/deepseek-ai/deepseek-v4-flash-0731, @cf/deepseek-ai/deepseek-v4-pro-0813 but these keep the paid-only policy exclusion (previously removed for Workers-Paid-only billing)
   // ── A- tier — SWE-bench Verified 35–40% ──
-  ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'Llama 3.3 70B', 'B', '22.0%', '24k'],
-  ['@cf/google/gemma-4-26b-a4b-it', 'Gemma 4 26B MoE', 'A-', '38.0%', '256k'], // Fixed (2026-07-27): ctx '128k' → '256k' (April 2026 changelog)
-  ['@cf/qwen/qwen3.8-27b', 'Qwen3.8 27B', 'A-', '-', '262k'],
+  ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'Llama 3.3 70B', 'B', '-', '24k'], // Fixed (2026-12-03 audit): sweScore '22.0%' -> '-' (unsourced-score rule: no official SWE-bench Verified on the Meta card; tier B kept as the class estimate)
+  ['@cf/google/gemma-4-26b-a4b-it', 'Gemma 4 26B MoE', 'A-', '-', '256k'], // Fixed (2026-07-27): ctx '128k' → '256k' (April 2026 changelog) // Fixed (2026-12-03 audit): sweScore '38.0%' -> '-' (unsourced-score rule: Google publishes no SWE-bench Verified for Gemma 4; tier A- kept)
   // ── B+ tier — SWE-bench Verified 30–35% ──
   ['@cf/mistralai/mistral-small-3.1-24b-instruct', 'Mistral Small 3.1', 'B+', '30.0%', '128k'],
   ['@cf/ibm-granite/granite-4.0-h-micro', 'Granite 4.0 Micro', 'B+', '30.0%', '131k'], // Fixed (2026-07-27): namespace 'ibm' → 'ibm-granite'
@@ -435,16 +448,16 @@ export const ovhcloud = [
   // Removed (2026-09-21): Qwen3-Coder-30B-A3B-Instruct (Qwen3 Coder 30B A3B) — absent from the official AI Endpoints catalog page (20 models, no coder model); the 2026-09-21 morning re-add was erroneous
   // Removed (2026-10-10 audit): Qwen3-Coder-30B-A3B-Instruct (Qwen3 Coder 30B A3B) — the 2026-09-29 "live router API" re-add is dead: chat endpoint returns model_not_found and the id is gone from /v1/models; replacement: Qwen3.8-27B
   ['gpt-oss-120b',                              'GPT OSS 120B',         'S',  '62.4%', '131k'],
-  ['DeepSeek-V4.1-Flash-1017', 'DeepSeek V4.1 Flash 1017', 'S', '-', '1M'], // Added (2026-11-22 audit) - anonymous chat 200 on the free sandbox, 1M ctx, no published SWE-bench Verified (tier provisional)
+  ['DeepSeek-V4.1-Flash-1017', 'DeepSeek V4.1 Flash 1017', 'S+', '-', '1M'], // Added (2026-11-22 audit) - anonymous chat 200 on the free sandbox, 1M ctx, no published SWE-bench Verified (tier provisional) // Fixed (2026-12-03 audit): tier 'S' -> 'S+' (one tier per model: the same dated snapshot is S+ on scaleway, runcrate and cheapllm)
   ['gpt-oss-20b',                               'GPT OSS 20B',          'S',  '60.7%', '131k'], // Fixed (2026-11-22 audit): sweScore '50.3%' -> '60.7%' (official high-reasoning card) and tier A+ -> S
-  ['Meta-Llama-3_3-70B-Instruct',               'Llama 3.3 70B',        'B', '22.0%', '131k', null, '2027-02-10'], // ⚠️ DEPRECATED - OVHcloud end of service 2027-02-10 per the official catalog
+  ['Meta-Llama-3_3-70B-Instruct',               'Llama 3.3 70B',        'B', '-', '131k', null, '2027-02-10'], // ⚠️ DEPRECATED - OVHcloud end of service 2027-02-10 per the official catalog // Fixed (2026-12-03 audit): sweScore '22.0%' -> '-' (unsourced-score rule: Meta's card has no SWE-bench row and the swebench.com boards hold no Llama 3.3 70B entry; tier B kept)
   // Removed (2026-07-27): Qwen3-32B (Qwen3 32B) — no longer in catalog
   // Removed (2026-08-13): Mistral-Small-3.2-24B-Instruct-2506 (Mistral Small 3.2) — no longer in OVHcloud public catalog (endpoint still reachable but not listed)
   // Removed (2026-07-27): Mistral-7B-Instruct-v0.3 (Mistral 7B Instruct) — no longer in catalog
   // Removed (2026-08-13): Mistral-Nemo-Instruct-2407 (Mistral Nemo) — no longer in OVHcloud public catalog
   // Removed (2026-09-21): Mistral-Small-3.2-24B-Instruct-2506 + Mistral-Nemo-Instruct-2407 + Mistral-7B-Instruct-v0.3 re-removed — none of the three Mistral models appear on the official AI Endpoints catalog page; the 2026-09-21 morning re-adds were erroneous
-  ['Mistral-Small-3.2-24B-Instruct-2506',       'Mistral Small 3.2 24B','B+', '20.0%', '131k'], // Fixed (2026-11-22 audit): dropped the stale 2026-11-04 shutdown (live chat still answers 200 and the official catalog shows no EOL), so the row is no longer auto-filtered
-  ['Qwen3.5-9B',                                'Qwen3.5 9B',           'B+', '30.0%', '262k'],
+  ['Mistral-Small-3.2-24B-Instruct-2506',       'Mistral Small 3.2 24B','B', '-', '131k'], // Fixed (2026-11-22 audit): dropped the stale 2026-11-04 shutdown (live chat still answers 200 and the official catalog shows no EOL), so the row is no longer auto-filtered // Fixed (2026-12-03 audit): sweScore '20.0%' -> '-' and tier 'B+' -> 'B' (no vendor figure and no independent run anywhere, and B is the manual estimate already used by the scaleway row of the same model)
+  ['Qwen3.5-9B',                                'Qwen3.5 9B',           'B+', '-', '262k'], // Fixed (2026-12-03 audit): sweScore '30.0%' -> '-' (unsourced-score rule: Qwen publishes no SWE-bench Verified for it; tier B+ kept as provisional)
   ['Qwen2.5-VL-72B-Instruct', 'Qwen2.5-VL 72B', 'S', '-', '32k', null, '2027-02-10'], // ⚠️ DEPRECATED - OVHcloud end of service 2027-02-10 per the official catalog
   // Removed (2026-11-22 audit): Qwen3-Embedding-8B - embedding-only model with no documented chat route; out of scope for a coding chat catalog
   // Removed (2026-11-22 audit): bge-m3 - embedding-only model, chat returns 404; out of scope for a coding chat catalog
@@ -456,6 +469,8 @@ export const ovhcloud = [
   ['gemma-4-26b-a4b', 'Gemma 4 26B MoE', 'A-', '-', '256k'], // Added (2026-11-22 audit) - anonymous chat 200 on the free sandbox, no published SWE-bench Verified (tier provisional)
   ['nemotron3-nano-30b', 'Nemotron 3 Nano 30B', 'A-', '38.8%', '256k'], // Added (2026-11-22 audit) - anonymous chat 200 on the free sandbox, SWE-bench Verified 38.8% per the NVIDIA model card
   ['qwen3-vl-30b-a3b', 'Qwen3 VL 30B A3B', 'B+', '-', '32k'], // Added (2026-11-22 audit) - anonymous chat 200 on the free sandbox, no published SWE-bench Verified (tier provisional)
+  ['Olala-v1.0-mini-7A1B', 'Olala v1.0 mini 7A1B', 'B', '-', '32k'], // Added (2026-12-03 audit) - first in-house OVHcloud model (released 2026-11-19, Apache 2.0, 6.8B total / about 1B active Mamba-3 and attention hybrid MoE), price 0 in / 0 out, 32k ctx, catalog use cases code_chat and code_completion; no SWE-bench of any kind (HumanEval+ 88.3, MBPP+ 75.1), tier B manual
+  ['nemotron3-omni-30b', 'Nemotron 3 Nano Omni 30B', 'A+', '-', '128k'], // Added (2026-12-03 audit) - held back on 2026-11-22 only because that probe hit a 429; alive today, 128k ctx on OVH (router 131,072), text and image in; tier A+ like the 4 existing rows for the same model (nvidia, openrouter, kilo, requesty)
 ]
 
 
@@ -474,25 +489,26 @@ export const opencodeZen = [
   // Removed (2026-10-17 audit): ling-3.1-flash-free (Ling 3.1 Flash Free) — live chat probe returns "Model is unavailable", deprecated in the models.dev registry, absent from the docs free table
   // Removed (2026-10-17 audit): ling-3.0-flash-fin-free (Ling 3.0 Flash Fin Free) — live chat probe returns "Model is unavailable", deprecated in the models.dev registry, absent from the docs free table
   // Removed (2026-11-03 audit): nemotron-3-ultra-free (Nemotron 3 Ultra Free) — absent from the live /v1/models catalog; completion probe returns the same upstream-unavailable error as a bogus id (docs table is stale on this one); replacements: nemotron-3.5-lightning-free / nemotron-3.5-super-vl-free
-  ['nemotron-3.5-lightning-free', 'Nemotron 3.5 Lightning Free', 'S+', '-', '262k'], // Added (2026-08-13)
+  ['nemotron-3.5-lightning-free', 'Nemotron 3.5 Lightning Free', 'A+', '52.8%', '262k'], // Added (2026-08-13) // Fixed (2026-12-03 audit): sweScore '-' -> '52.8%' and tier 'S+' -> 'A+' (NVIDIA model card, NVFP4 checkpoint 52.80 (BF16 51.56 lands in the same band); same fix as the other rows of this model; ctx stays 262k on Zen)
   // Removed (2026-09-05): laguna-s-2.1-free (Laguna S 2.1 Free) - deprecated: marked status=deprecated in the models.dev registry (2026-09-05) and absent from both the Zen /v1/models endpoint and the docs free-models list; the limited-time promo ended
   // Removed (2026-10-17 audit): muse-spark-1.3-contributor-free (Muse Spark 1.3 Contributor Free) — gateway returns an explicit ModelDeprecated error; the contributor promo ended and only the paid muse-spark-1.3 ($1.25/$4.25 per 1M) remains
   // Removed (2026-11-22 audit): jev-1.13-free - live but decision-only (System One typed judgments, not chat/completions), so it is not usable as a coding model here
   // Removed (2026-11-03 audit): space-bunny-free (Space Bunny Free) — absent from the live /v1/models catalog, probe returns upstream-unavailable; the free stealth rotation ended
   // Removed (2026-11-03 audit): longcat-2.5-preview-free (LongCat 2.5 Preview Free) — absent from the live /v1/models catalog, probe returns upstream-unavailable; preview rotation ended
   // Added (2026-10-17 audit) — new free promo wave on the live Zen list (verified via FreeTierError chat probes + models.dev; note /v1/models omits some still-live free ids):
-  ['beam-free', 'Beam Free', 'S+', '80.9%', '1M'], // Added (2026-10-17 audit) — Reflection Beam 1.0 (501B MoE), SWE-bench Verified 80.9% per reflection.ai; also free on Kilo/Vercel/Ollama
+  // Removed (2026-12-03 audit): beam-free (Beam Free) - retired from the free tier on 2026-12-01 (docs PR #67593 "add Beam Contributor and deprecate Beam Free"): absent from the live list, status deprecated in models.dev, gone from the docs free table; its successor Beam Contributor is on the paid Go plan (still free on Kilo and Vercel AI Gateway as reflection/beam-contributor)
   // Removed (2026-11-03 audit): exo-free (Exo Free) — absent from the live /v1/models catalog, probe returns upstream-unavailable
   ['nemotron-3.5-super-vl-free', 'Nemotron 3.5 Super VL Free', 'S+', '71.1%', '1M'], // Added (2026-10-17 audit) — 1M ctx on Zen; SWE score follows the same model on NVIDIA NIM, S+ on the documented scale
   ['deepseek-v4.1-flash-free', 'DeepSeek V4.1 Flash Free', 'S+', '-', '200k'], // Added (2026-10-17 audit) — capped at 200k on Zen
   // Removed (2026-11-22 audit): glm-5.3-flash-free - retired 2026-11-18 per the official deprecated-models table
   // Added (2026-11-03 audit) — 2 new free models on the live Zen list (4 tracked ids died the same day):
-  ['flint-40b-free', 'Flint 40B Free', 'S+', '74.2%', '262k'], // Added (2026-11-03 audit) — open-weight Recursive Flint (40B MoE, 2.5B active), vendor-reported SWE-bench Verified 74.2%; same model as recursive/flint-v1.0:free on OpenRouter
+  ['flint-40b-free', 'Flint 40B Free', 'S+', '74.2%', '262k'], // Added (2026-11-03 audit) — open-weight Recursive Flint (40B MoE, 2.5B active), vendor-reported SWE-bench Verified 74.2%; same model as recursive/flint-v1.0:free on OpenRouter // Note (2026-12-03 audit): Zen still serves the Flint v1.0 weights here (docs free table, live list and models.dev all active) and carries no Flint 1.1 id; OpenRouter, Kilo and Vercel AI Gateway moved to v1.1 the same day
   // Added (2026-11-22 audit) - 4 new free ids on the live Zen list, tiers provisional (no published SWE-bench Verified):
-  ['tidepool-alpha-free', 'Tidepool Alpha Free', 'S', '-', '1M'], // Added (2026-11-22 audit) - 1M ctx
+  // Removed (2026-12-03 audit): tidepool-alpha-free (Tidepool Alpha Free) - gone from the live /inference/v1/models list; the docs free table and models.dev still show it at $0, but the stealth slot rotated to seaglass-alpha-free (docs PR #66490, merged 2026-11-26)
   ['iceman-free', 'Iceman Free', 'S', '-', '262k'], // Added (2026-11-22 audit) - 262k ctx
-  ['longcat-2.5-free', 'LongCat 2.5 Free', 'A+', '-', '1M'], // Added (2026-11-22 audit) - 1M ctx
+  // Removed (2026-12-03 audit): longcat-2.5-free (LongCat 2.5 Free) - two-week promo that ended on 2026-11-22 (docs PR #65196): absent from the live list, status deprecated in models.dev; added by the 2026-11-22 audit the day it was retired; no free LongCat route is left in the catalog
   ['hy4-flash-free', 'Hy4 Flash Free', 'A+', '-', '1M'], // Added (2026-11-22 audit) - 1M ctx
+  ['seaglass-alpha-free', 'Seaglass Alpha Free', 'S', '-', '1M'], // Added (2026-12-03 audit) - new free stealth reasoning model (docs PR #66490, merged 2026-11-26), live at price 0 with 1M ctx (1,048,576, 131,072 max output) and tool use; maker undisclosed so no score, provisional tier S like the other free stealth ids; free for a limited time, prompts retained during the free period
   // Removed (2026-11-22 audit): pulse-alpha-free - retired 2026-11-06 per the official deprecated-models table
   // 2026-09-29 audit: the free-tier gate hardened since issue #181 — 403 FreeTierError even WITH the x-opencode-session header, only space-bunny-free answers plain requests; if TUI probes fail, use a real Zen key
   // Audit (2026-11-22): free access needs the OpenCode client (external probes get 429 FreeUsageLimitError even with the session header), the account is bound and an API key does not unlock it outside OpenCode; jev-1.13-free removed as decision-only
@@ -505,25 +521,26 @@ export const kilo = [
   ['kilo-auto/free',                         'Kilo Auto Free',      'A+', '-',     '256k'],
   // Removed (2026-09-05): kilo-auto/small (Kilo Auto Small) - no longer free: gateway now lists it with isFree=false and paid pricing ($0.05/M prompt, $0.40/M completion); it routes to paid small models
   // Removed (2026-11-22 audit): thinkingmachines/inkling-small:free - 404 model_not_found on the live gateway
-  ['reflection/beam-free', 'Reflection Beam 1.0 (free)', 'S+', '80.9%', '1M'], // Added (2026-10-17 audit) — new free flagship on the live gateway (501B MoE, released ~2026-10-05), SWE-bench Verified 80.9% per reflection.ai
+  ['reflection/beam-contributor', 'Reflection Beam 1.0 Contributor (free)', 'S+', '81.6%', '1M'], // Added (2026-10-17 audit) — new free flagship on the live gateway (501B MoE, released ~2026-10-05), SWE-bench Verified 80.9% per reflection.ai // Fixed (2026-12-03 audit): id 'reflection/beam-free' -> 'reflection/beam-contributor' and label 'Reflection Beam 1.0 (free)' -> 'Reflection Beam 1.0 Contributor (free)' and sweScore '80.9%' -> '81.6%' (old id 404, new id free since 2026-12-01 (200 on the anonymous probe, 1M ctx) under contributor terms (prompts and outputs may train the model); same Beam 1.0 model, and the current Reflection card reads 81.6 BF16 / 80.2 FP8 / 80.7 NVFP4, so 80.9 appears in no column anymore)
   // Removed (2026-10-17 audit): stepfun/step-5-preview-free (StepFun Step 5 Preview (free)) — free endpoint delisted from the gateway, stepfun/step-5-preview now lists isFree:false with per-token pricing; reverses the 2026-10-10 add (Step 5 stays free on NVIDIA NIM)
   // Removed (2026-10-10 audit): stepfun/step-3.7-flash:free — :free variant gone from the gateway (390 models checked), only paid step-3.7-flash remains; replacement: stepfun/step-5-preview-free
   // Removed (2026-11-03 audit): poolside/laguna-s-2.1:free (Poolside Laguna S 2.1 (free)) — removed entirely from the gateway catalog (0 poolside/laguna entries in the live models list; the KiloBench leaderboard entry remains but the gateway no longer serves it). Mirrors the OpenRouter delisting
-  ['nvidia/nemotron-3-ultra-550b-a55b:free', 'NVIDIA Nemotron 3 Ultra (free)', 'A+', '-', '1M'],
+  ['nvidia/nemotron-3-ultra-550b-a55b:free', 'NVIDIA Nemotron 3 Ultra (free)', 'S', '69.7%', '1M'], // Fixed (2026-12-03 audit): sweScore '-' -> '69.7%' and tier 'A+' -> 'S' (served-checkpoint rule: build.nvidia.com describes the served model as the NVFP4 checkpoint and its table reads 69.7 NVFP4 against 71.9 BF16, so every row of this model now stores 69.7% in the S band)
   // Removed (2026-11-22 audit): thinkingmachines/inkling:free - 404 model_not_found on the live gateway
-  ['recursive/flint-v1.0:free', 'Recursive Flint (free)', 'S+', '74.2%', '262k'], // Fixed (2026-11-22 audit): tier A- -> S+ and sweScore '-' -> '74.2%' (Recursive model card)
-  ['google/gemma-4-31b-it:free', 'Google Gemma 4 31B (free)', 'B+', '-', '262k'], // Added (2026-11-03 audit) — new free Gemma 4 31B slot on the gateway
+  // Removed (2026-12-03 audit): recursive/flint-v1.0:free (Recursive Flint (free)) - id gone from the live catalog, 404 model_not_found on the anonymous probe; replaced by Flint 1.1 (added below)
+  ['recursive/flint-v1.1:free', 'Recursive Flint 1.1 (free)', 'S+', '76.6%', '262k'], // Added (2026-12-03 audit) - free since 2026-12-02, 200 on the anonymous probe, 262k ctx, SWE-bench Verified 76.6% per the official card (39.8B total / about 2.5B active)
+  // Removed (2026-12-03 audit): google/gemma-4-31b-it:free (Google Gemma 4 31B (free)) - 404 unavailable_model since 2026-11-22 and now delisted (only the paid base id remains); NVIDIA NIM end of life 2026-11-24; still free on OpenRouter, SambaNova and Requesty
   ['baidu/ernie-5.5-flash-preview:free', 'Baidu ERNIE 5.5 Flash Preview (free)', 'A', '-', '1M'], // Added (2026-11-22 audit) - new $0 gateway entry, tier provisional (no published SWE-bench Verified), same read as OpenRouter
   ['liquid/lfm-3-1.7b:free', 'LiquidAI LFM3-1.7B (free)', 'A', '43.4%', '262k'], // Added (2026-11-22 audit) - new $0 gateway entry, SWE-bench Verified 43.4% per the LiquidAI model card
   ['particle-ai/particle-1:free', 'Particle 1 (free)', 'A-', '-', '1M'], // Added (2026-11-22 audit) - new $0 gateway entry, tier provisional, same read as OpenRouter
-  ['inclusionai/ling-3.2-flash:free', 'Ling 3.2 Flash (free)', 'B+', '-', '1M'], // Added (2026-11-22 audit) - new $0 gateway entry, tier provisional, same read as OpenRouter
+  // Removed (2026-12-03 audit): inclusionai/ling-3.2-flash:free (Ling 3.2 Flash (free)) - id gone from the live catalog, 404 on the anonymous probe; added 2026-11-22, lived 11 days; OpenRouter dropped the same route, so the model leaves the catalog
   ['nvidia/nemotron-3.5-super-vl:free', 'NVIDIA Nemotron 3.5 Super VL (free)', 'S+', '71.1%', '1M'], // Added (2026-10-17 audit) — new $0 entry on the live gateway, 1M ctx; SWE score follows the same model on NVIDIA NIM, S+ on the documented scale
   // Removed (2026-11-22 audit): xingchen-agi/xing4.0-29b-a4b:free - 404 model_not_found on the live gateway
   // Removed (2026-09-15): minimax/minimax-m2.7:free (MiniMax M2.7 (free)) — no longer free on Kilo gateway
   // Removed (2026-11-22 audit): cohere/north-mini-code:free - 404 model_not_found on the live gateway
   // Removed (2026-11-03 audit): nvidia/nemotron-3-super-120b-a12b:free (NVIDIA Nemotron 3 Super (free)) — :free variant retired, only the paid variant remains ($0.08/$0.45 per M, 1M ctx); replacement: nvidia/nemotron-3-ultra-550b-a55b:free
   // Removed (2026-11-03 audit): poolside/laguna-xs-2.1:free (Poolside Laguna XS 2.1 (free)) — removed entirely from the gateway catalog (0 poolside/laguna entries; leaderboard keeps a KiloBench 26.7% entry but the gateway no longer serves it)
-  ['nvidia/nemotron-3.5-lightning:free', 'NVIDIA Nemotron 3.5 Lightning (free)', 'B+', '-', '1M'],
+  ['nvidia/nemotron-3.5-lightning:free', 'NVIDIA Nemotron 3.5 Lightning (free)', 'A+', '52.8%', '1M'], // Fixed (2026-12-03 audit): sweScore '-' -> '52.8%' and tier 'B+' -> 'A+' (NVIDIA model card, NVFP4 checkpoint 52.80 (BF16 51.56 lands in the same band); same fix as the other rows of this model)
   // Removed (2026-11-22 audit): dots-studio/dots-3-note-preview:free - 404 model_not_found on the live gateway
   ['openrouter/free', 'OpenRouter Free Models Router', 'B', '-', '200k'], // Fixed (2026-10-17 audit): ctx '-' → '200k' (live gateway metadata exposes context_length again; reverses the 2026-10-10 read)
   // Removed (2026-09-15): minimax/minimax-m3:free (MiniMax M3 (free)) — free variant removed from gateway
@@ -537,18 +554,22 @@ export const kilo = [
   // Removed (2026-09-28 audit): nex-agi/nex-n2.5-mini:free + nex-agi/nex-n2.5-pro:free — nex-agi provider dropped from the Kilo catalog entirely
   ['nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', 'NVIDIA Nemotron 3 Nano Omni (free)', 'A+', '-', '256k'], // Fixed (2026-09-28 audit): ctx '262k' → '256k', // Added (2026-09-21) — new in the live free gateway list
   // Removed (2026-10-10 audit): qwen/qwen3.8-27b:free — :free variant removed from the gateway (mirrors its OpenRouter deletion the same day); only paid qwen/qwen3.8-27b remains
-  ['stealth/glyph-cluster', 'Glyph Cluster (stealth, free)', 'A+', '-', '256k'], // Added (2026-10-10 audit) — new free stealth coding model, replaces the rotated-out space-bunny-alpha slot (also live on Vercel gateway)
+  ['stealth/glyph-cluster', 'Glyph Cluster (stealth, free)', 'B', '-', '256k'], // Added (2026-10-10 audit) — new free stealth coding model, replaces the rotated-out space-bunny-alpha slot (also live on Vercel gateway) // Fixed (2026-12-03 audit): tier 'A+' -> 'B' (one tier per model: no official score for this anonymous model, B is the tier of the vercel-gateway row (the only other row left after the pollinations removal))
   // Removed (2026-10-10 audit): stealth/space-bunny-alpha — deleted entirely from the gateway, stealth slot replaced by glyph-cluster
   // Removed (2026-10-10 audit): nvidia/nemotron-3.5-content-safety:free — moderation classifier, not a coding model (catalog hygiene; matches OpenRouter/Requesty cleanup)
 ]
 
 // 📖 LLM7 source - https://api.llm7.io/v1
 // 📖 Free unauthenticated tier works with tight shared limits; optional free token at https://token.llm7.io
+// 📖 Note (2026-12-03 audit): the optional free token plan is unconfirmed (its only docs page, docs.llm7.io/limits, is gone: 404); only the keyless turbo tier is verified free.
 // 📖 Pro-tagged models from /v1/models are intentionally excluded.
 export const llm7 = [
   // 📖 LLM7 live /v1/models: only `turbo` tier is free (noKeyNeeded). All `pro` models are usage-based paid.
   // 📖 Verified live 2026-11-22 (audit): free tier = mistral-Nemo-Instruct-2407 (128k), gpt-oss:20b (128k),
   // 📖 codestral-latest (32k) and the new gemma-3-27b (262k) - all turbo, usage_based_only=false. Only the turbo tier is free.
+  // 📖 Re-verified live 2026-12-03 (audit): free tier = 3 turbo models (mistral-Nemo-Instruct-2407, gpt-oss:20b,
+  // 📖 codestral-latest); gemma-3-27b flipped to the paid pro tier on 2026-11-23 and codestral-latest carries the
+  // 📖 upstream Mistral retirement date 2026-12-31 (7th tuple element).
   // Removed (2026-09-05): glm-5.3, glm-5.3-flash, gemini-3.5-flash-low, gpt-5.4, gpt-5.4-mini, gpt-5.5, gpt-5.6-sol, grok-4.5, grok-4.6 — tier=pro usage_based_only (paid) or nonexistent on /v1/models (PR #178 additions reverted)
   // ── S+ tier — SWE-bench Verified ≥70% ──
   // Removed (2026-10-10 audit): minimax-m2.7 (MiniMax M2.7) — gone from the live /v1/models; successor minimax-m3 is usage_based_only=true (paid), so no free MiniMax remains
@@ -559,12 +580,12 @@ export const llm7 = [
   // Removed (2026-11-03 audit): kimi-k2.7-code (Kimi K2.7 Code) — flipped to paid-only: API now reports tier=pro usage_based_only=true ($0.48/$2.00 per 1M); free nil-token probe returns 401
   // Removed (2026-11-03 audit): kimi-k2.6 (Kimi K2.6) — flipped to paid-only: API now reports tier=pro usage_based_only=true ($0.20/$0.90 per 1M); free nil-token probe returns 401. Still free on NVIDIA NIM / Pollinations / Ollama Cloud
   ['mistral-Nemo-Instruct-2407', 'Mistral Nemo 12B Instruct', 'A-', '-', '128k'], // Added (2026-08-13)
-  ['gpt-oss:20b', 'GPT-OSS 20B', 'B+', '-', '128k'], // Added (2026-10-10 audit) — open-weights 20B reasoning, turbo tier usage_based_only=false
-  ['gemma-3-27b', 'Gemma 3 27B', 'B', '-', '262k'], // Added (2026-11-22 audit) - turbo tier, anonymous probe returns 200; no published SWE-bench Verified (tier provisional)
+  ['gpt-oss:20b', 'GPT-OSS 20B', 'S', '60.7%', '128k'], // Added (2026-10-10 audit) — open-weights 20B reasoning, turbo tier usage_based_only=false // Fixed (2026-12-03 audit): sweScore '-' -> '60.7%' and tier 'B+' -> 'S' (OpenAI model card eval file, SWE-bench Verified at reasoning high; aligns the row with the other GPT OSS 20B rows (groq, cloudflare, ovhcloud); caveat: LLM7 does not document the reasoning effort of its endpoint (Ollama backend))
+  // Removed (2026-12-03 audit): gemma-3-27b (Gemma 3 27B) - flipped from the keyless turbo tier to the paid pro tier on 2026-11-23 (catalog history: changed_fields tier and usage_based_only), one day after its addition; keyless probe answers 401 Missing API key; the free tier went from 4 to 3 models, no replacement; leaves the catalog
   // Removed (2026-11-22 audit): minimax-m2.7 - status=retired (2026-11-18) in the official catalog history
   // Removed (2026-11-22 audit): nemotron-3-nano:30b - status=retired (2026-11-09) in the official catalog history
   // ── A tier — SWE-bench Verified 40–50% ──
-  ['codestral-latest', 'Codestral Latest', 'A', '40.0%', '32k'],
+  ['codestral-latest', 'Codestral Latest', 'A', '-', '32k', null, '2026-12-31'], // ⚠️ DEPRECATED - Mistral's deprecated and retired table lists Codestral 25.08 (codestral-2508 and codestral-latest): deprecated 2026-11-30, retired 2026-12-31, no alternative; auto-filtered by the 7th tuple element // Fixed (2026-12-03 audit): sweScore '40.0%' -> '-' and shutdownDate (none) -> '2026-12-31' (the 40.0% came from the 2026-07-08 bulk score refresh with no recorded source and Mistral publishes no SWE-bench figure for Codestral 25.08, so the score is nulled and tier A stays a manual estimate; the date is an upstream forecast only, LLM7 publishes no retirement date, so the first 2027 audit re-checks it)
 ]
 
 // 📖 Routeway source - https://api.routeway.ai/v1/models
@@ -575,8 +596,8 @@ export const routeway = [
   // Removed (2026-11-03 audit): deepseek-v4-flash:free (DeepSeek V4 Flash) — :free variant gone from the live API, the base id now bills $0.12/$0.25 per M; replacement: deepseek-v4.1-flash:free
   // Removed (2026-11-03 audit): minimax-m2.7:free (MiniMax M2.7) — id gone from the live API entirely (closest paid: minimax-m2.5); replacement: minimax-m3.1-flash:free
   // Removed (2026-11-22 audit): deepseek-v4.1-flash:free - absent from the live 282-model catalog and from the public catalog, detail route blank
-  ['minimax-m3.1-flash:free', 'MiniMax M3.1 Flash', 'S+', '-', '42k'], // Added (2026-11-03 audit) — the free MiniMax slot moved to the M3.1 generation, $0/$0, 42k ctx
-  ['muse-glimmer-30b:free', 'Muse Glimmer 30B', 'S+', '76.0%', '131k'], // Fixed (2026-11-22 audit): tier B+ -> S+ and sweScore '-' -> '76.0%' per the official Meta model card (high reasoning)
+  // Removed (2026-12-03 audit): minimax-m3.1-flash:free (MiniMax M3.1 Flash) - the :free route is gone from the live catalog (278 entries, down from 282 on 2026-11-22) and from the public catalog page; the paid base id remains; still free on NVIDIA NIM and Pollinations
+  // Removed (2026-12-03 audit): muse-glimmer-30b:free (Muse Glimmer 30B) - the :free route is gone the same way; the paid base id remains ($0.30/$1.20 per M, 131,072 ctx); leaves the catalog (NVIDIA end of life 2026-11-24, Requesty row removed the same day)
   // Added (2026-09-28 audit) — 6 free Gemma 4 26B A4B community finetunes, 62k ctx, vision + tools + reasoning:
   ['gemma-4-26b-a4b-it-chimerax:free', 'Gemma 4 26B A4B ChimeraX', 'B+', '-', '62k'],
   ['gemma-4-26b-a4b-it-darksoul:free', 'Gemma 4 26B A4B Darksoul', 'B+', '-', '62k'],
@@ -642,26 +663,28 @@ export const pollinations = [
   // Removed (2026-09-26): qwen/qwen3.8-max (Qwen3.8 Max) — requires paid Pollen (embedded credits error on free-tier keys, issue #190); still free on DashScope
   // Removed (2026-09-26): google/gemini-3.1-pro-preview (Gemini 3.1 Pro Preview) — requires paid Pollen (embedded credits error on free-tier keys, issue #190); no free Gemini Pro tier anywhere
   ['openai/gpt-5.5', 'OpenAI GPT-5.5', 'S+', '-', '1M'], // Added (2026-09-21) — canonical id, healthy on live /v1/models
-  ['openai/gpt-6-astra', 'OpenAI GPT-6 Astra', 'S+', '-', '1M'], // Added (2026-09-21) — canonical id, healthy on live /v1/models
+  // Removed (2026-12-03 audit): openai/gpt-6-astra (OpenAI GPT-6 Astra) - flipped to paid_only=true (same flip as claude-opus-5, glm-5.2 and grok-4.7 in earlier audits); its successor openai/gpt-6.2-astra is paid too, the free sibling is openai/gpt-6.2-sol (added below)
   ['openai/gpt-5.6-sol', 'OpenAI GPT-5.6 Sol', 'S+', '-', '1M'], // Added (2026-11-03 audit) — new free listing on live /v1/models (paid_only=false)
   ['z-ai/glm-5.3-flash', 'Z.ai GLM-5.3 Flash', 'S+', '-', '1M'], // Added (2026-09-21) — canonical id, healthy on live /v1/models
   // Removed (2026-09-26): nvidia/nemotron-3-ultra (NVIDIA Nemotron 3 Ultra) — requires paid Pollen (embedded credits error on free-tier keys, issue #190); still free on NVIDIA NIM
   // Removed (2026-09-28 audit): anthropic/claude-opus-5 — now paid_only in the Pollinations catalog
+  ['deepseek/deepseek-v4.1-flash', 'DeepSeek V4.1 Flash', 'S+', '-', '1M'], // Added (2026-09-22) — healthy on live /v1/models, successor to V4 Flash // Fixed (2026-12-03 audit): tier 'A+' -> 'S+' (one tier per model: the same model is S+ on opencode-zen, orcarouter, qwen and runcrate)
+  ['deepseek/deepseek-v4.1-flash-1017', 'DeepSeek V4.1 Flash 1017', 'S+', '-', '1M'], // Added (2026-11-22 audit) - new dated free listing (paid_only=false), tier follows the V4.1 Flash entry above // Fixed (2026-12-03 audit): tier 'A+' -> 'S+' (one tier per model: the same dated snapshot is S+ on scaleway, runcrate, cheapllm and ovhcloud)
+  ['meta/muse-spark-open', 'Meta Muse Spark Open', 'S+', '-', '1M'], // Added (2026-11-22 audit) - new free listing (paid_only=false), no published SWE-bench Verified (tier provisional) // Fixed (2026-12-03 audit): tier 'A+' -> 'S+' (one tier per model: S+ was the tier of the ollama-cloud row retired the same day (class estimate on both sides, Meta publishes no SWE-bench Verified for Muse Spark Open))
+  ['openai/gpt-6.2-sol', 'OpenAI GPT-6.2 Sol', 'S+', '-', '1M'], // Added (2026-12-03 audit) - free listing (paid_only=false) in the catalog since 2026-11-17, successor of the paid-flipped openai/gpt-6-astra; 1M ctx; no SWE-bench Verified, S+ is a class estimate like the 3 other Sol rows
+  ['mistralai/mistral-large-4', 'Mistral Large 4', 'S+', '-', '524k'], // Added (2026-12-03 audit) - new free listing (paid_only=false), same model as mistral-large-4-1t-a52b on NVIDIA NIM (stored S+); 524k ctx; S+ class estimate (1T total / 52B active flagship)
   // ── S tier — SWE-bench Verified 60–70% ──
   // Removed (2026-09-28 audit): anthropic/claude-sonnet-5 — now paid_only in the Pollinations catalog
   // Removed (2026-10-17 audit): qwen-coder (Qwen3 Coder 30B) — flipped to paid: qwen/qwen3-coder-30b-a3b-instruct now carries paid_only=true and anonymous calls 401; still free on Scaleway
-  ['deepseek', 'DeepSeek V4 Flash', 'S+', '79.0%', '1M'], // Fixed (2026-09-21): alias now resolves to deepseek/deepseek-v4-flash (V4 Flash 0731), was V3; re-scored per the V4 Flash family entry
+  ['deepseek', 'DeepSeek V4 Flash', 'S+', '-', '1M'], // Fixed (2026-09-21): alias now resolves to deepseek/deepseek-v4-flash (V4 Flash 0731), was V3; re-scored per the V4 Flash family entry // Fixed (2026-12-03 audit): sweScore '79.0%' -> '-' (unsourced for the served release: the alias resolves to deepseek/deepseek-v4-flash, titled "DeepSeek V4 Flash 0731", which has no SWE-bench Verified; the stored 79.0% was the April preview checkpoint in Max mode. Tier S+ kept as the class estimate)
   // Removed (2026-09-28 audit): kimi-code (Kimi K2.7 Code) — now paid_only in the Pollinations catalog
-  ['openai', 'OpenAI GPT-5.4 Nano', 'B+', '-', '400k'], // Fixed (2026-09-21): alias now resolves to openai/gpt-5.4-nano (was a generic GPT alias); re-tiered to the nano class
   // Removed (2026-09-26): qwen/qwen3-coder-next (Qwen3 Coder Next) — requires paid Pollen (embedded credits error on free-tier keys, issue #190); still free on DashScope
   ['openai/gpt-5.6-luna', 'OpenAI GPT-5.6 Luna', 'S', '-', '1M'], // Added (2026-09-21) — canonical id, healthy on live /v1/models
   ['openai/gpt-6.1-terra', 'OpenAI GPT-6.1 Terra', 'S', '-', '1M'], // Added (2026-11-03 audit) — new free listing on live /v1/models (added upstream 2026-10-26)
+  ['nvidia/nemotron-3-ultra', 'NVIDIA Nemotron 3 Ultra', 'S', '69.7%', '256k'], // Re-added (2026-10-17 audit) — back to paid_only=false in the live catalog; reverses the 2026-09-26 paid-Pollen removal, score follows the same model on NVIDIA // Fixed (2026-12-03 audit): sweScore '71.9%' -> '69.7%' and tier 'S+' -> 'S' (served-checkpoint rule, one figure on every row of this model (nvidia, openrouter, requesty, kilo): the NVFP4 column reads 69.7 against 71.9 BF16 on the NVIDIA table, and the commented DeepInfra fallback of this route is NVFP4 (69.5 on the HF NVFP4 card))
   // ── A+ tier — SWE-bench Verified 50–60% ──
-  ['deepseek/deepseek-v4.1-flash', 'DeepSeek V4.1 Flash', 'A+', '-', '1M'], // Added (2026-09-22) — healthy on live /v1/models, successor to V4 Flash
-  ['deepseek/deepseek-v4.1-flash-1017', 'DeepSeek V4.1 Flash 1017', 'A+', '-', '1M'], // Added (2026-11-22 audit) - new dated free listing (paid_only=false), tier follows the V4.1 Flash entry above
-  ['meta/muse-spark-open', 'Meta Muse Spark Open', 'A+', '-', '1M'], // Added (2026-11-22 audit) - new free listing (paid_only=false), no published SWE-bench Verified (tier provisional)
   ['openai/gpt-5.6-terra', 'OpenAI GPT-5.6 Terra', 'A+', '-', '1M'], // Added (2026-11-03 audit) — new free listing on live /v1/models
-  ['stealth/glyph-cluster', 'Glyph Cluster (Stealth)', 'A+', '-', '256k'], // Added (2026-11-03 audit) — experimental coding-focused stealth model (256k ctx, 99.94% success over 1612 requests per live metadata); same stealth slot as Kilo/Vercel/onomeo
+  // Removed (2026-12-03 audit): stealth/glyph-cluster (Glyph Cluster (Stealth)) - gone from /models, /v1/models and /text/models?reliability=all, zero glyph hit in the 471 catalog names and aliases and in the registry source; still listed on Kilo and Vercel AI Gateway
   // Removed (2026-09-28 audit): meituan/longcat-2.0 (LongCat 2.0) — now paid_only in the Pollinations catalog
   // Removed (2026-09-26): gemma-4-31b (Gemma 4 31B) — requires paid Pollen (embedded credits error on free-tier keys, issue #190); the free Gemma route is NVIDIA NIM
   ['gpt-oss', 'GPT OSS 20B', 'S', '60.7%', '128k'], // Fixed (2026-11-22 audit): alias resolves to OpenAI GPT OSS 20B, sweScore '50.3%' -> '60.7%' (official high-reasoning card) and tier A+ -> S
@@ -683,11 +706,13 @@ export const pollinations = [
   ['x-ai/grok-4.6', 'xAI Grok 4.6', 'A+', '-', '200k'], // Added (2026-10-17 audit) — free successor of the paid-flipped grok-4.7
   ['openai/gpt-5.4', 'OpenAI GPT-5.4', 'S', '-', '1M'], // Added (2026-10-17 audit) — full GPT-5.4 at 1M ctx (the 'openai' alias keeps routing to gpt-5.4-nano)
   ['x-ai/grok-4.3', 'xAI Grok 4.3', 'B+', '-', '200k'], // Added (2026-10-17 audit) — legacy Grok slot back on the free tier
-  ['nvidia/nemotron-3-ultra', 'NVIDIA Nemotron 3 Ultra', 'S+', '71.9%', '256k'], // Re-added (2026-10-17 audit) — back to paid_only=false in the live catalog; reverses the 2026-09-26 paid-Pollen removal, score follows the same model on NVIDIA
   ['mistralai/mistral-large-3', 'Mistral Large 3', 'A+', '-', '256k'], // Added (2026-10-17 audit) — new free listing; tier follows mistral-large-3:675b on ollama-cloud
   // Audit (2026-09-28): text.pollinations.ai/models endpoint is down (502); catalog now read from gen.pollinations.ai
+  ['openai', 'OpenAI GPT-5.4 Nano', 'A+', '-', '400k'], // Fixed (2026-09-21): alias now resolves to openai/gpt-5.4-nano (was a generic GPT alias); re-tiered to the nano class // Fixed (2026-12-03 audit): tier 'B+' -> 'A+' (class estimate aligned with the family: the alias resolves to openai/gpt-5.4-nano (no published score) and its measured predecessor openai/gpt-5-nano scores an official 54.7% (A+, added below), so the alias row moves up to A+)
+  ['nemotron-3.5-lightning', 'Nemotron 3.5 Lightning', 'A+', '52.8%', '256k'], // Fixed (2026-10-17 audit): ctx '262k' → '256k' (live catalog metadata) // Fixed (2026-12-03 audit): sweScore '-' -> '52.8%' and tier 'B+' -> 'A+' (NVIDIA model card NVFP4 52.80 (the commented DeepInfra fallback is BF16, 51.56 lands in A+ too); same fix as the other rows of this model)
+  ['tencent/hy4-flash', 'Tencent Hy4 Flash', 'A+', '-', '524k'], // Added (2026-12-03 audit) - new free listing (released 2026-11-16), 524k ctx; mirrors the provisional opencode-zen row hy4-flash-free, tier A+ manual
+  ['openai/gpt-5-nano', 'OpenAI GPT-5 Nano', 'A+', '54.7%', '400k'], // Added (2026-12-03 audit) - free listing, 400k ctx; SWE-bench Verified 54.7% (OpenAI "GPT-5 for developers" post, high effort), the optional candidate the 2026-11-22 audit left out
   // ── B+ tier ──
-  ['nemotron-3.5-lightning', 'Nemotron 3.5 Lightning', 'B+', '-', '256k'], // Fixed (2026-10-17 audit): ctx '262k' → '256k' (live catalog metadata)
   ['meta/llama-3.3-70b-instruct', 'Llama 3.3 70B', 'B', '-', '128k'], // Added (2026-11-03 audit) — new free listing on live /v1/models
 ]
 
@@ -701,12 +726,14 @@ export const pollinations = [
 export const siliconflow = [
   // ── A tier — SWE-bench Verified 40–50% ──
   // Removed (2026-09-21): THUDM/GLM-Z1-9B-0414 + THUDM/GLM-4-9B-0414 — deprecated 2026-03-12 per official release notes, service terminated
+  // Correction (2026-12-03 audit): the release notes hold no 2026.03.12 entry; the 2026.03.10 entry retires THUDM/glm-4-9b-chat (effective 2026-03-17) and the 2026.05.08 entry retires THUDM/GLM-Z1-32B-0414 (the 32B). Both 0414 ids were re-added 2026-11-03 and are free today
   // Removed (2026-09-22): deepseek-ai/DeepSeek-R1-0528-Qwen3-8B (DeepSeek R1 0528 Qwen3 8B) — no longer on the official pricing page free list, deepseek-ai catalog is paid-only now
   // ── B+ tier ──
   // Removed (2026-09-21): Qwen/Qwen3-8B ($0.06/M) + Qwen/Qwen2.5-7B-Instruct ($0.05/M) — no longer free, both now paid on the official model pages; replacement: Qwen/Qwen3.5-4B
   // Removed (2026-09-05): deepseek-ai/DeepSeek-R1-Distill-Qwen-7B (DeepSeek R1 Distill Qwen 7B) - No longer listed on SiliconFlow pricing/catalog page (0 of 184 model records); superseded by the newer R1-0528 Qwen3 distill
   // Removed (2026-09-22): Qwen/Qwen3.5-4B (Qwen3.5 4B) — absent from the official pricing page free list, remaining Qwen3.5 sizes are all paid
-  ['XingChenAGI/Xing4.0-29B', 'Xing4.0 29B', 'S+', '75.0%', '256k'], // Fixed (2026-11-22 audit): sweScore '-' -> '75.0%' and tier A- -> S+ per the official TeleAI model card (same checkpoint as the hosted route)
+  ['XingChenAGI/Xing4.1-Preview', 'Xing4.1 Preview', 'S+', '-', '1M'], // Added (2026-12-03 audit) - new on SiliconFlow 2026-11-27, 285B total / 17B active MoE for agentic coding, native 1M ctx, real-time price 0 on input and output, limited-time free with no end date (500 RPM / 2,000,000 TPM); no SWE-bench Verified on the official card (SWE-Bench Pro V2 Hard51 74.5, Terminal-Bench 2.1 80.8), S+ is a class estimate
+  ['XingChenAGI/Xing4.0-29B', 'Xing4.0 29B', 'S+', '75.0%', '256k', null, '2026-12-04'], // Fixed (2026-11-22 audit): sweScore '-' -> '75.0%' and tier A- -> S+ per the official TeleAI model card (same checkpoint as the hosted route) // ⚠️ DEPRECATED - offline on 2026-12-04 per the official release note 2026.11.23; auto-filtered by the 7th tuple element from 2026-12-05 on // Fixed (2026-12-03 audit): shutdownDate (none) -> '2026-12-04' (the official release note 2026.11.23 takes the model offline on 2026-12-04; still served and free on 2026-12-03, S+ 75.0% kept (official card badge))
   // Re-added (2026-11-03 audit) — 6 small chat models are 免费 again on the official pricing page with price-0 rows in the console catalog payload (exact ctx verified): reverses the 2026-09 paid/deprecated verdicts. GLM-5.3-Flash stays excluded: the rendered pricing table shows it paid (¥0.80/¥2.80) despite one stale price-0 payload block
   // ── B+ tier ──
   ['Qwen/Qwen3-8B', 'Qwen3 8B', 'B+', '-', '128k'], // Re-added (2026-11-03 audit) — 免费 again on the official pricing page (reverses the 2026-09-21 paid verdict)
@@ -726,25 +753,25 @@ export const siliconflow = [
 // 📖 Verified live 2026-08-23 via GET /v1/models (676 models, 12 with input_price=0 & output_price=0).
 export const requesty = [
   // ── S+ tier — SWE-bench Verified ≥70% ──
-  ['nvidia/nemotron-3-ultra-550b-a55b', 'Nemotron 3 Ultra', 'S+', '71.9%', '1M'],
   // Removed (2026-11-22 audit): poolside/laguna-xs.2 - absent from the global and EU 787-model catalogs and from the public directory
   // ── S tier — SWE-bench Verified 60–70% ──
   // Removed (2026-11-22 audit): nvidia/nemotron-3-super-120b-a12b - absent from the global and EU catalogs, the free docs are stale
   // Removed (2026-11-22 audit): poolside/laguna-m.1 - absent from the global and EU 787-model catalogs and from the public directory
+  ['nvidia/nemotron-3-ultra-550b-a55b', 'Nemotron 3 Ultra', 'S', '69.7%', '1M'], // Fixed (2026-12-03 audit): sweScore '71.9%' -> '69.7%' and tier 'S+' -> 'S' (served-checkpoint rule: build.nvidia.com describes the served model as the NVFP4 checkpoint and its table reads 69.7 NVFP4 against 71.9 BF16, so every row of this model now stores 69.7% in the S band)
   // ── A+ tier — SWE-bench Verified 50–60% ──
-  ['google/gemma-4-31b-it', 'Gemma 4 31B', 'A+', '52.0%', '256k'], // Fixed (2026-10-17 audit): ctx '262k' → '256k' (live context_window on router.requesty.ai)
+  ['google/gemma-4-31b-it', 'Gemma 4 31B', 'A+', '52.0%', '256k'], // Fixed (2026-10-17 audit): ctx '262k' → '256k' (live context_window on router.requesty.ai) // Note (2026-12-03 audit): the 52.0% is not a Google figure (Google publishes no SWE-bench Verified for Gemma 4): it is Alibaba's published run on the Qwen3.6 card, kept as a sourced third-party measurement. 2026-12-03: the row is now served by the Google Gemini API at FP4 per the directory, so it no longer depends on NVIDIA NIM
   ['nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'Nemotron 3 Omni', 'A+', '-', '128k'], // Fixed (2026-11-22 audit): sweScore '52.0%' -> '-' (no published figure backs 52.0 on Requesty)
+  ['nvidia/nemotron-3.5-lightning-30b-a3b', 'Nemotron 3.5 Lightning', 'A+', '52.8%', '1M'], // Fixed (2026-12-03 audit): sweScore '-' -> '52.8%' and tier 'B+' -> 'A+' (NVFP4 card figure; the catalog entry itself describes an NVFP4 recipe and BF16 51.56 lands in the same band; same fix as the other rows of this model)
   // ── A tier — SWE-bench Verified 40–50% ──
-  ['nvidia/nemotron-3-nano-30b-a3b', 'Nemotron Nano 30B', 'A-', '38.8%', '256k'], // Fixed (2026-10-17 audit): ctx '262k' → '256k' (live context_window)
+  // Removed (2026-12-03 audit): nvidia/nemotron-3-nano-30b-a3b (Nemotron Nano 30B) - absent from the global and EU catalogs, the managed catalog and the public directory (free tier halved, 8 -> 4 ids); only paid DeepInfra routes remain on Requesty; still free on OVHcloud as nemotron3-nano-30b
   // ── B+ tier — SWE-bench Verified 30–35% ──
-  ['nvidia/nemotron-3.5-lightning-30b-a3b', 'Nemotron 3.5 Lightning', 'B+', '-', '1M'],
   // ── B tier — SWE-bench Verified 20–30% ──
-  ['mistral/leanstral-1-5', 'Leanstral 1.5', 'B', '-', '256k'], // Fixed (2026-10-17 audit): ctx '262k' → '256k' (live context_window)
+  // Removed (2026-12-03 audit): mistral/leanstral-1-5 (Leanstral 1.5) - absent from the same three catalogs; Mistral deprecated it 2026-09-29 and retired it 2026-09-30; leaves the catalog
   // Removed (2026-11-22 audit): novita/inclusionai/ling-3.0-tiny - absent from the global and EU catalogs and from the public directory
-  ['novita/ling-3.1-flash', 'Ling 3.1 Flash', 'B+', '-', '256k'], // Fixed (2026-10-17 audit): id 'novita/inclusionai/ling-3.1-flash' → 'novita/ling-3.1-flash' (silent router rename, the inclusionai path was dropped) + ctx '262k' → '256k' (live context_window); added 2026-10-10
+  // Removed (2026-12-03 audit): novita/ling-3.1-flash (Ling 3.1 Flash) - absent from the same three catalogs; the whole novita prefix is gone from Requesty (page 404); leaves the catalog
   // ── C tier — other zero-price models (kept for breadth) ──
   // Removed (2026-10-10 audit): nvidia/nemotron-3.5-content-safety — moderation guardrail classifier (Gemma-3-4B fine-tune, tools:false), not a coding model (catalog hygiene; matches OpenRouter/Kilo cleanup)
-  ['nvidia/muse-glimmer-30b', 'Muse Glimmer 30B', 'S+', '76.0%', '128k'], // Fixed (2026-11-22 audit): tier C -> S+ and sweScore '-' -> '76.0%' per the official Meta model card
+  // Removed (2026-12-03 audit): nvidia/muse-glimmer-30b (Muse Glimmer 30B) - absent from the same three catalogs; upstream NVIDIA NIM end of life 2026-11-24, no glimmer id left at any price; leaves the catalog
 ]
 
 // 📖 OrcaRouter source - https://api.orcarouter.ai/v1
@@ -759,15 +786,15 @@ export const orcarouter = [
   // ── S+ tier — SWE-bench Verified ≥70% ──
   ['deepseek/deepseek-v4-flash-free', 'DeepSeek V4 Flash (Free)', 'S+', '79.0%', '1M'],
   ['deepseek/deepseek-v4.1-flash-free', 'DeepSeek V4.1 Flash (Free)', 'S+', '-', '1M'], // Fixed (2026-11-22 audit): sweScore '74.2%' -> '-' (74.2 is the DeepSWE v1.1 figure, not SWE-bench Verified)
+  ['tencent/hy3-free', 'Tencent Hy3 (Free)', 'S+', '78.0%', '256k'], // Fixed (2026-12-03 audit): sweScore '-' -> '78.0%' and tier 'S' -> 'S+' (official Tencent card on HF (tencent/Hy3), Benchmark Appendix image: the SWE-bench Verified row reads Hy3 78.0 next to Hy3 preview 74.4 (highest reasoning effort, SWE-agent scaffold); the appendix image is the only source, the card index carries no eval metadata)
+  ['z-ai/glm-5.3-flash-free', 'GLM-5.3 Flash (Free)', 'S+', '-', '1M'], // Added (2026-09-15) — verified via live audit // Fixed (2026-12-03 audit): tier 'A+' -> 'S+' (one tier per model: the same model is S+ on nvidia, pollinations and runcrate)
   // ── S tier — SWE-bench Verified 60–70% ──
-  ['tencent/hy3-free', 'Tencent Hy3 (Free)', 'S', '-', '256k'],
   ['orcarouter/free', 'OrcaRouter Free (difficulty-routed)', 'S', '-', '-'], // Added (2026-09-15) — verified via live audit
   // ── A+ tier — SWE-bench Verified 50–60% ──
   // Removed (2026-09-15): qwen/qwen3.8-27b-free (Qwen3.8 27B (Free)) — no longer in catalog; only paid variant remains; replacement: z-ai/glm-5.3-flash-free
-  ['z-ai/glm-5.3-flash-free', 'GLM-5.3 Flash (Free)', 'A+', '-', '1M'], // Added (2026-09-15) — verified via live audit
   // ── A tier — SWE-bench Verified 40–50% ──
   // Removed (2026-09-29 audit): orcarouter/fusion + fusion-mini + fusion-flash — ids still exist but official docs state each fusion request is billed as the sum of its paid frontier panel legs (Claude Opus 4.8, GPT-5.5, Gemini 3.1 Pro) at cost; the 2026-09-22 "$0 per /v1/models" reading was wrong, the pricing endpoint does not reflect fusion billing
-  ['tencent/hy4-preview-free', 'Tencent Hy4 Preview (Free)', 'S', '-', '1M'], // Added (2026-09-28 audit) — new free id, 1M ctx, shadows the Hy4 770B MoE flagship
+  ['tencent/hy4-preview-free', 'Tencent Hy4 Preview (Free)', 'S', '-', '1M'], // Added (2026-09-28 audit) — new free id, 1M ctx, shadows the Hy4 770B MoE flagship // Note (2026-12-03 audit): kept: Tencent Cloud TokenHub, SiliconFlow and Qiniu retire Hy4 preview on 2026-12-07 with hy4 as the replacement, but OrcaRouter announces no end date (no page flag, no blog post) and hides its upstream; forced re-check after 2026-12-07
   // Removed (2026-11-22 audit): orca/orcaverify-text1.0-free - explicit model_not_found for both free and paid ids, absent from the catalogs and the free package; decision detector, not chat
 ]
 
@@ -777,6 +804,8 @@ export const orcarouter = [
 // 📖 payment method, only covers a subset of the catalog and ends after the first credit purchase;
 // 📖 separate zero-price promotional routes (input AND output priced 0) are what this list tracks.
 // 📖 Verified live 2026-11-22 via GET /v1/models (517 entries, 6 zero-price language ids).
+// 📖 Re-verified live 2026-12-03 via GET /v1/models (528 entries, 326 language, exactly 5 ids priced 0/0: the 4 chat
+// 📖 routes listed below + scaledown/toolcall, a tool-selection model that never returns text, excluded).
 // 📖 Caveats: eligibility for the credit is subset-only and buying credits once permanently moves
 // 📖 the account to the paid tier (official FAQ), which is why this provider is quotaCode 'limited'.
 export const vercelGateway = [
@@ -784,13 +813,14 @@ export const vercelGateway = [
   // Removed (2026-09-15): minimax/minimax-m3-free (MiniMax M3 (Free)) — free variant removed, now paid-only
   // Removed (2026-09-15): minimax/minimax-m2.7-free (MiniMax M2.7 (Free)) — free variant removed, now paid-only
   // Removed (2026-11-03 audit): poolside/laguna-s-2.1-free (Laguna S 2.1 (Free)) — absent from the live gateway catalog; only the paid poolside/laguna-s-2.1 remains ($0.09/$0.18 per M, 1M ctx). The 2026-09-29 "$0/$0" note is stale; mirrors the OpenRouter delisting
-  ['reflection/beam-free', 'Beam 1.0 (Free)', 'S+', '80.9%', '1M'], // Added (2026-10-17 audit) — new $0/$0 flagship (Reflection Beam 1.0, 501B MoE, released 2026-10-05), SWE-bench Verified 80.9% per reflection.ai. 2026-11-03 audit: the base id reflection/beam is ALSO $0/$0 now, not added (duplicate of this entry)
-  ['recursive/flint-v1.0', 'Recursive Flint 1.0', 'S+', '74.2%', '262k'], // Added (2026-11-22 audit) - zero-price endpoints on the live gateway, SWE-bench Verified 74.2% per the Recursive model card
+  ['reflection/beam-contributor', 'Beam 1.0 Contributor (Free)', 'S+', '81.6%', '1M'], // Added (2026-10-17 audit) — new $0/$0 flagship (Reflection Beam 1.0, 501B MoE, released 2026-10-05), SWE-bench Verified 80.9% per reflection.ai. 2026-11-03 audit: the base id reflection/beam is ALSO $0/$0 now, not added (duplicate of this entry) // Fixed (2026-12-03 audit): id 'reflection/beam-free' -> 'reflection/beam-contributor' and label 'Beam 1.0 (Free)' -> 'Beam 1.0 Contributor (Free)' and sweScore '80.9%' -> '81.6%' (old id 404 on /v1/models and /endpoints, new id $0 since 2026-12-01 under contributor terms (Reflection may use prompts and outputs to improve its models); same Beam 1.0 model (501B A23B), and the current Reflection card reads 81.6 BF16 / 80.2 FP8 / 80.7 NVFP4, so 80.9 appears in no column anymore; the base id reflection/beam is paid again (0.000000125 / 0.0000004))
+  // Removed (2026-12-03 audit): recursive/flint-v1.0 (Recursive Flint 1.0) - 404 model_not_found on /v1/models and /endpoints, replaced by the v1.1 release (Vercel changelog 2026-12-02); replacement: recursive/flint-v1.1 (added below)
+  ['recursive/flint-v1.1', 'Recursive Flint 1.1', 'S+', '76.6%', '262k'], // Added (2026-12-03 audit) - $0 since 2026-12-02 (Vercel changelog of 2026-12-02; prompt and completion priced 0 on the endpoints API), replaces recursive/flint-v1.0; SWE-bench Verified 76.6% per the HF card (mini-swe-agent), same figures as the openrouter and kilo rows added the same day
   // ── B+ tier — vertical-tuned lightweight (coding secondary) ──
   // Removed (2026-09-28 audit): inclusionai/ling-3.0-flash-fin-free + inclusionai/ling-3.0-flash-vl-free — free variants removed from the gateway, only paid variants remain
   // Removed (2026-10-10 audit): inclusionai/ling-3.0-flash-sante-free — the free slot was upgraded: gateway now serves ling-3.1-flash-free at $0/$0 (paid ling-3.0-flash-sante still listed)
   // Removed (2026-10-17 audit): inclusionai/ling-3.1-flash-free — delisted from the gateway entirely, only the paid inclusionai/ling-3.1-flash remains ($0.30/$0.90 per M); reverses the 2026-10-10 add
-  ['nvidia/nemotron-3.5-lightning-free', 'Nemotron 3.5 Lightning (Free)', 'A+', '-', '1M'], // Fixed (2026-11-22 audit): sweScore '54.3%' -> '-' (not supportable); keep the unknown until the checkpoint question is settled
+  ['nvidia/nemotron-3.5-lightning-free', 'Nemotron 3.5 Lightning (Free)', 'A+', '52.8%', '1M'], // Fixed (2026-11-22 audit): sweScore '54.3%' -> '-' (not supportable); keep the unknown until the checkpoint question is settled // Fixed (2026-12-03 audit): sweScore '-' -> '52.8%' (NVIDIA model card, NVFP4 checkpoint 52.80; the checkpoint question is settled by the 6 other rows of this model (quantization is still null on every Vercel endpoint))
   ['stealth/glyph-cluster', 'Glyph Cluster (stealth)', 'B', '-', '256k'], // Added (2026-10-10 audit) — new anonymous early-access model (~2026-10-07), $0/$0, 256k ctx; replaces the rotated-out pixel-canary slot
   // Removed (2026-11-03 audit): stealth/cat-jam (Cat Jam (stealth)) — absent from the live gateway catalog; the stealth slot rotated out after its stealth period ended
   // Removed (2026-10-10 audit): stealth/pixel-canary — stealth slot rotated, id absent from the live gateway
@@ -799,43 +829,26 @@ export const vercelGateway = [
 ]
 
 // 📖 Ollama Cloud source - https://ollama.com/pricing and https://ollama.com/search?c=cloud
-// 📖 Pricing moved to token billing on 2026-08-31 with a small monthly STARTER-model allowance; the
-// 📖 free starter set is not enumerated, so eligibility of the rows below is UNVERIFIED. The old
-// 📖 session/weekly caps describe the legacy plan only. This list keeps coding-relevant cloud models only.
-// 📖 Cloud IDs rechecked 2026-11-22; free eligibility remains unresolved for the public starter set.
+// 📖 ⚠️ NO FREE PLAN LEFT (2026-12-03 audit): the Free plan is gone from https://ollama.com/pricing.
+// 📖 Wayback capture 20261026201533 still lists it (starter usage credits included, access to starter
+// 📖 models, 1 concurrent request); capture 20261027053900 has no occurrence of free or starter
+// 📖 any more (Pay as you go, Pro, Max and Team only), same as the live page today. All 20 tracked
+// 📖 ids are still served (26 cloud ids in /v1/models at audit time) but every one carries a
+// 📖 per-token price (e.g. gpt-oss:20b 0.07 / 0.30 and glm-5.3 1.40 / 4.40 input / output per
+// 📖 million), and the download page says cloud models need usage credits or a paid plan.
+// 📖 History: the 2026-08-31 move to token billing came with an unpublished starter set, so free
+// 📖 eligibility of these rows stayed UNVERIFIED from then on; 15 of the 20 were most likely never free.
+// 📖 The blog post of 2026-08-31 still describing the free plan is stale.
+// 📖 Kept as an empty array so downstream provider-metadata/config code that imports
+// 📖 `ollamaCloud` and references the 'ollama-cloud' key doesn't crash; the entry is also
+// 📖 commented out of the `sources` map below so it won't appear in the catalog.
 export const ollamaCloud = [
-  // ── S+ tier — SWE-bench Verified ≥70% ──
-  ['nemotron-3-ultra', 'Nemotron 3 Ultra', 'S+', '71.9%', '256k'],
-  // Removed (2026-09-28 audit): glm-5.1 (GLM 5.1) — no longer in the Ollama Cloud catalog (glm-5.2/5.3/5.3-flash remain)
-  ['glm-5.2', 'GLM 5.2', 'S+', '82.8%', '1M'], // Fixed (2026-10-17 audit): ctx '976k' → '1M' (live /v1/models reports the full 1048576); ctx first fixed 2026-07-27
-  // Removed (2026-11-22 audit): minimax-m2.7 - explicitly retired 2026-11-09 in the official catalog
-  ['minimax-m3', 'MiniMax M3', 'S+', '80.5%', '500k'], // Fixed (2026-11-22 audit): sweScore '78.4%' -> '80.5%' (official Verified figure)
-  ['minimax-m3.1-flash', 'MiniMax M3.1 Flash', 'S+', '-', '976k'], // Added (2026-11-03 audit) — new cloud model on live /v1/models, 976k ctx
-  // Removed (2026-08-23): minimax-m2.5 (MiniMax M2.5) — no longer in ollama.com/v1/models (19 models live)
-  ['kimi-k2.6', 'Kimi K2.6', 'S+', '80.2%', '256k'], // Fixed (2026-07-27): ctx '262k' → '256k'
-  // Removed (2026-09-28 audit): deepseek-v4-flash:0731 (DeepSeek V4 Flash) — gone from the cloud catalog, superseded by deepseek-v4.1-flash
-  ['deepseek-v4-pro:0813', 'DeepSeek V4 Pro', 'S+', '80.6%', '1M'], // Fixed (2026-08-23): ID 'deepseek-v4-pro' → 'deepseek-v4-pro:0813' (renamed upstream)
-  ['glm-5.3', 'GLM 5.3', 'S+', '-', '1M'],
-  ['deepseek-v4.1-flash', 'DeepSeek V4.1 Flash', 'S+', '-', '1M'], // Added (2026-09-15) — verified via live audit
-  // ── S tier — SWE-bench Verified 60–70% ──
-  ['kimi-k2.7-code', 'Kimi K2.7 Code', 'S', '60.4%', '256k'], // Fixed (2026-07-27): ctx '262k' → '256k'
-  ['gpt-oss:120b', 'GPT OSS 120B', 'S', '62.4%', '128k'],
-  ['nemotron-3-super', 'Nemotron 3 Super', 'S', '60.5%', '256k'],
-  ['kimi-k3', 'Kimi K3', 'S+', '76.8%', '1M'], // Fixed (2026-09-29 audit): sweScore '-' → '76.8%' (reused from the same model id on NVIDIA/onomeo; Ollama only publishes DeepSWE/Terminal-Bench)
-  // Removed (2026-08-23): gemini-3-flash-preview (Gemini 3 Flash Preview) — no gemini models left in Ollama Cloud API
-  ['glm-5.3-flash', 'GLM 5.3 Flash', 'S', '-', '1M'],
-  // ── A+ tier — SWE-bench Verified 50–60% ──
-  // Removed (2026-08-23): kimi-k2.5 (Kimi K2.5) — no longer in ollama.com/v1/models
-  ['gemma4:31b', 'Gemma 4 31B', 'A+', '52.0%', '256k'], // Fixed (2026-07-27): ctx '256k' → '128k'
-  ['gpt-oss:20b', 'GPT OSS 20B', 'S', '60.7%', '128k'], // Fixed (2026-11-22 audit): sweScore '50.3%' -> '60.7%' (official high-reasoning card), tier A+ -> S
-  // Removed (2026-11-22 audit): mistral-large-3:675b - absent from tags/models/pricing and its library page 404s
-  ['mistral-large-4', 'Mistral Large 4', 'A+', '-', '1M'], // Added (2026-10-10 audit) — new cloud model (~Oct 4, 1.05T MoE, 1M ctx, thinking + tools); tier follows the Mistral Large family precedent
-  ['muse-spark-open', 'Muse Spark Open', 'S+', '-', '1M'], // Added (2026-11-03 audit) — new cloud model on live /v1/models, 1M ctx
-  ['mimo-v2.6-pro', 'MiMo V2.6 Pro', 'S+', '-', '1M'], // Added (2026-11-03 audit) — new cloud model on live /v1/models, 1M ctx
-  ['mimo-v2.6-flash', 'MiMo V2.6 Flash', 'A+', '-', '1M'], // Added (2026-11-03 audit) — new cloud model on live /v1/models, 1M ctx
-  // Removed (2026-09-28 audit): qwen3.5:397b (Qwen 3.5 Cloud) — qwen3.5 is not flagged cloud on ollama.com and is absent from the cloud catalog/pricing page
-  // Removed (2026-11-22 audit): nemotron-3-nano:30b - local-only model, no cloud badge and absent from the cloud catalog
-  ['beam', 'Beam', 'S+', '81.6%', '1M'], // Added (2026-10-17 audit) — Reflection Beam free on Ollama Cloud for a limited time per the 2026-10-16 blog; SWE-bench Verified 81.6% per Ollama's post
+  // Removed (2026-12-03 audit): ALL 20 entries - nemotron-3-ultra, glm-5.2, minimax-m3, minimax-m3.1-flash,
+  // kimi-k2.6, deepseek-v4-pro:0813, glm-5.3, deepseek-v4.1-flash, kimi-k2.7-code, gpt-oss:120b,
+  // nemotron-3-super, kimi-k3, glm-5.3-flash, gemma4:31b, gpt-oss:20b, mistral-large-4, muse-spark-open,
+  // mimo-v2.6-pro, mimo-v2.6-flash, beam - the Free plan was removed from the pricing page between the
+  // Wayback captures of 2026-10-26 and 2026-10-27; every cloud model is paid per token now (pay as you
+  // go credits or a Pro, Max or Team plan). The 5 additions held since 2026-11-22 are closed: paid.
 ]
 
 // 📖 onomeo source - https://onomeo.com
@@ -877,14 +890,14 @@ export const runcrate = [
 // 📖 cheapllm.shop source - https://cheapllm.shop/docs
 // 📖 OpenAI-compatible API: https://cheapllm.shop/v1/chat/completions (also /v1/responses
 // 📖 and an Anthropic-compatible /v1/messages endpoint, same key).
-// 📖 Free access verified 2026-11-22 against the official terms (https://cheapllm.shop/terms,
-// 📖 last updated 2026-11-16) and the limits section of https://cheapllm.shop/docs:
-// 📖 during the beta every account is free with no rate limit, and when the beta ends every
-// 📖 account keeps a permanent free tier of at least 5,000 input + 1,000 output tokens per
-// 📖 rolling hour (per account, all keys together, no card). Usage past that is billed only
-// 📖 if the user adds a payment method, so the lasting access never asks for a card.
+// 📖 Free access re-verified 2026-12-03 against /api/config (beta false, freeTier 25000 input and
+// 📖 5000 output tokens per hour) and the banner on https://cheapllm.shop/docs: the beta has ended
+// 📖 and every account keeps a free tier of 25,000 input + 5,000 output tokens per hour, no card.
+// 📖 From 2026-12-09 paid prices are $0.06 input, $0.011 cached input and $0.50 output per million
+// 📖 tokens. /terms (last updated 2026-11-25) still carries the beta wording with its
+// 📖 5,000 + 1,000 floor, which the live free tier exceeds.
 // 📖 Id and ctx checked live against the public https://cheapllm.shop/v1/models
-// 📖 (no key needed): one model, context_length 262144.
+// 📖 (no key needed): one model, context_length 655360 (262144 on 2026-11-22, raised since).
 // 📖 quotaCode stays 'free' (not 'limited') because the badge legend in docs/providers.md
 // 📖 reserves 'limited' for allowances that deplete or need unlocking (one-off credits,
 // 📖 expiring grants); a permanent hourly cap that renews forever matches 'free', exactly
@@ -893,7 +906,9 @@ export const cheapllm = [
   // ── S+ tier — SWE-bench Verified ≥70% ──
   // 📖 No published SWE-bench Verified score, so '-'; tier follows the DeepSeek V4.1 Flash
   // 📖 rows already listed for Ollama Cloud and Runcrate (same model family).
-  ['deepseek-v4.1-flash-1017', 'DeepSeek V4.1 Flash 1017', 'S+', '-', '262k'],
+  // 📖 2026-12-03 audit: Ollama Cloud left the catalog (paid only); the Runcrate, Scaleway,
+  // 📖 OVHcloud and Pollinations rows carry the same S+ class estimate for this model.
+  ['deepseek-v4.1-flash-1017', 'DeepSeek V4.1 Flash 1017', 'S+', '-', '655k'], // Fixed (2026-12-03 audit): ctx '262k' -> '655k' (live value: /v1/models reports context_length and max_model_len 655360 (the deployment caps there although upstream supports 1,048,576); the stored 262k was the context_length read on 2026-11-22)
 ]
 
 // 📖 All sources combined - used by the main script
@@ -1066,7 +1081,7 @@ export const sources = {
   siliconflow: {
     name: 'SiliconFlow',
     url: 'https://api.siliconflow.cn/v1/chat/completions',
-    quota: 'Free · 7 models @ $0 · 1000 RPM · real-name verification',
+    quota: 'Free · 7 models @ $0 · 1000 RPM (500 RPM on Xing4.1-Preview) · real-name verification', // Updated (2026-12-03 audit: 8 free rows that day, 7 from 2026-12-05 on, Xing4.0-29B offline)
     quotaCode: 'free',
     models: siliconflow,
   },
@@ -1091,13 +1106,15 @@ export const sources = {
     quotaCode: 'limited',
     models: vercelGateway,
   },
-  'ollama-cloud': {
-    name: 'Ollama Cloud',
-    url: 'https://ollama.com/v1/chat/completions',
-    quota: 'Limited · monthly starter-model allowance · eligibility unverified',
-    quotaCode: 'limited',
-    models: ollamaCloud,
-  },
+  // 'ollama-cloud': RETIRED 2026-12-03 - no free plan left (see the ollamaCloud block above). Provider
+// metadata and OLLAMA_API_KEY support stay in src/core for backwards compat with existing configs.
+  // 'ollama-cloud': {
+  //   name: 'Ollama Cloud',
+  //   url: 'https://ollama.com/v1/chat/completions',
+  //   quota: 'No free plan left (pay as you go credits or a Pro, Max or Team plan)',
+  //   quotaCode: 'metered',
+  //   models: ollamaCloud,
+  // },
   // 'onomeo': REMOVED 2026-11-03 — the provider dropped its entire free lineup (catalog now 100% paid,
   // see the onomeo block above). Provider metadata and ONOMEO_API_KEY support stay in src/core for
   // backwards compat with existing configs.
@@ -1118,7 +1135,7 @@ export const sources = {
   cheapllm: {
     name: 'cheapllm.shop',
     url: 'https://cheapllm.shop/v1/chat/completions',
-    quota: 'Free · no rate limit during the beta · then 5k in / 1k out tokens/hour',
+    quota: 'Free · beta ended · 25k in / 5k out tokens/hour · no card', // Updated (2026-12-03 audit)
     quotaCode: 'free',
     models: cheapllm,
   },

@@ -1,36 +1,41 @@
 {
   "_meta": {
-    "totalModels": 222,
-    "lastFullAudit": "2026-11-22"
+    "totalModels": 189,
+    "lastFullAudit": "2026-12-03"
   },
   "nvidia": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "f0722d1cab3cccc46d18bf7901ce2378",
-    "modelCount": 17,
+    "lastAudited": "2026-12-03",
+    "fingerprint": "657acbbcf4d88502c4d9b0f2d4652f35",
+    "modelCount": 12,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
     "pending": [
-      "Four existing IDs not confirmed by incomplete public listing; retained."
+      "Inkling 2 Small tier S+ is an estimate: no SWE-bench Verified figure (DeepSWE v1.1 72.1).",
+      "Quota string \"Free · 1000 req/month\" not re-verified; a researcher-reported figure of up to 40 RPM and 10,000 req/day per model was not confirmed."
     ]
   },
   "groq": {
-    "lastAudited": "2026-11-22",
+    "lastAudited": "2026-12-03",
     "fingerprint": "8f08188ce3e3fc9fa956d084734a1561",
     "modelCount": 3,
-    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
+    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
+    "pending": [
+      "Third-party report of a free tier cut to 10 RPM / 100 RPD from 2026-12-14; absent from the official rate limits page. Re-check after that date."
+    ]
   },
   "cerebras": {
-    "lastAudited": "2026-11-22",
+    "lastAudited": "2026-12-03",
     "fingerprint": "f3de06edba5d938848ebd9e8432a2f7b",
     "modelCount": 2,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
   },
   "googleai": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "d745743c91ce2b669adee7d0d4f3b824",
-    "modelCount": 8,
+    "lastAudited": "2026-12-03",
+    "fingerprint": "78bfad64d5e3f099aeba63c0d981bb69",
+    "modelCount": 7,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
     "pending": [
-      "Hydrogen chat compatibility; Pro benchmark conflict."
+      "Gemini 4 Hydrogen tier S+ is an estimate: no SWE-bench Verified figure.",
+      "Gemini 2.5 Flash Lite kept: still free and not deprecated, but access seems limited to accounts with prior Gemini 2.5 usage, so a fresh key may be rejected."
     ]
   },
   "mistral": {
@@ -41,34 +46,36 @@
     "status": "retired-from-free-catalog"
   },
   "cloudflare": {
-    "lastAudited": "2026-11-22",
+    "lastAudited": "2026-12-03",
     "fingerprint": "711f69115e0f3dd321b9f70f58992257",
     "modelCount": 11,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
   },
   "openrouter": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "7a50a2c5ddfce8d5ac8cdc61acb35aee",
-    "modelCount": 12,
-    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
-    "pending": [
-      "Free route retirements inferred from catalog and endpoint lists."
-    ]
+    "lastAudited": "2026-12-03",
+    "fingerprint": "7970d464c170d7f9f1300ad8e1abe9b9",
+    "modelCount": 11,
+    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
   },
   "sambanova": {
-    "lastAudited": "2026-11-22",
+    "lastAudited": "2026-12-03",
     "fingerprint": "7d0030a3e8ce7a524c40af83d44989dc",
     "modelCount": 3,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
     "pending": [
-      "GLM-5.3 addition and existing MiniMax free eligibility unresolved."
+      "No-card free access is disputed: the rate-limits page still defines a Free Tier (20 RPM / 20 RPD / 200K TPD) while the plans page asks for a payment method and two user reports show HTTP 402 on fresh accounts. Needs a keyed test on an account without a payment method.",
+      "MiniMax-M3.1-Flash is absent from both tier tables and priced per token in /v1/models; kept on one official guide sentence."
     ]
   },
   "ovhcloud": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "e235a0c1bdae6263224f61d3ab468c16",
-    "modelCount": 17,
-    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
+    "lastAudited": "2026-12-03",
+    "fingerprint": "d59874f01fdc6dbc6c8cbd75a8f25e12",
+    "modelCount": 19,
+    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
+    "pending": [
+      "Three rows store 256k while the router reports 262,144 (qwen3.6-35b-a3b, gemma-4-26b-a4b, nemotron3-nano-30b); cosmetic.",
+      "Master chat probes were throttled (429) at cross-check time; the 200 answers on the anonymous sandbox are researcher-reported."
+    ]
   },
   "codestral": {
     "lastAudited": "2026-11-22",
@@ -78,52 +85,60 @@
     "status": "retired-from-free-catalog"
   },
   "scaleway": {
-    "lastAudited": "2026-11-22",
+    "lastAudited": "2026-12-03",
     "fingerprint": "447158eb2c7779c31a363afce7a6c589",
     "modelCount": 12,
-    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
+    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
+    "pending": [
+      "qwen3-235b-a22b-instruct-2507 carries score \"-\" since 2026-12-03 (Qwen publishes no SWE-bench Verified for this snapshot); tier A is a class estimate.",
+      "Liveness is document-based only: keyless GET /v1/models answers HTTP 401."
+    ]
   },
   "qwen": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "952eb62686f5addeccabc0d4541cb351",
+    "lastAudited": "2026-12-03",
+    "fingerprint": "f6fb216016fbdd3c95c71b34d9ce1a48",
     "modelCount": 15,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
     "pending": [
-      "Flash3.5/3.6 conflicting free-quota docs; Omni3.8 quota unclear."
+      "qwen3.6-flash and qwen3.5-flash sit on the 2026-10-29 removed-quota list but still show 1M free tokens on the pricing page; only a fresh account can settle it.",
+      "qwen3.8-omni-flash has no free quota column on its pricing table; kept, treat as paid until proven free.",
+      "Liveness rests on the pricing page only: DashScope answers 401 without a key."
     ]
   },
   "opencode-zen": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "275cb551f26b9e56c85caabb074a7be5",
-    "modelCount": 11,
+    "lastAudited": "2026-12-03",
+    "fingerprint": "00325f8be9fe2b38ef816cb71deece40",
+    "modelCount": 9,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
     "pending": [
-      "Free access limited to OpenCode client; general gateway inference not confirmed."
+      "Free access is limited to the OpenCode client; no chat probe from outside the client (by design).",
+      "seaglass-alpha-free is a limited-time promo (free since 2026-11-26) by an undisclosed maker; re-check the stealth slot rotation at every audit."
     ]
   },
   "kilo": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "c5c777019ad0dcb109ad74a2710c3860",
-    "modelCount": 14,
-    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
-    "pending": [
-      "Gemma4 free route unavailable, temporary disable possible.",
-      "Nemotron served checkpoint scores unresolved."
-    ]
-  },
-  "llm7": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "5e5c4bffe94333b60b58ee59d327d5eb",
-    "modelCount": 4,
+    "lastAudited": "2026-12-03",
+    "fingerprint": "11ca7a5fde45af945b18076e9d505e4e",
+    "modelCount": 12,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
   },
-  "routeway": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "1089662c97152d503f861f7831aa3b00",
-    "modelCount": 8,
+  "llm7": {
+    "lastAudited": "2026-12-03",
+    "fingerprint": "14a0a1b5baf04c76f62896b99acc2386",
+    "modelCount": 3,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
     "pending": [
-      "DeepSeek free removal inferred from catalogs, no authenticated probe."
+      "codestral-latest shutdownDate 2026-12-31 is the upstream Mistral retirement date, not an LLM7 announcement; the first audit of 2027 re-checks it.",
+      "src/core/provider-metadata.js still advertises an optional free token at token.llm7.io; the master could not confirm whether that plan is alive or dead. Needs a human look."
+    ]
+  },
+  "routeway": {
+    "lastAudited": "2026-12-03",
+    "fingerprint": "0f88893ef1d327dd8faebeeaee748484",
+    "modelCount": 6,
+    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
+    "pending": [
+      "Liveness is catalog-based: the chat endpoint answers a Cloudflare 403 without a key.",
+      "Docs conflict on the per-minute limit (5 RPM on rate-limits.md, 20 RPM on models.md and faq.md), unresolved since 2026-11-22."
     ]
   },
   "novita": {
@@ -134,61 +149,77 @@
     "status": "retired-from-free-catalog"
   },
   "pollinations": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "40a8493edc50504dfcedfb0b3a600408",
-    "modelCount": 33,
-    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
+    "lastAudited": "2026-12-03",
+    "fingerprint": "b7d54a7c74a9a083ae5e608c85ef6d44",
+    "modelCount": 35,
+    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
+    "pending": [
+      "deepseek alias carries score \"-\" since 2026-12-03: it resolves to deepseek/deepseek-v4-flash, titled \"DeepSeek V4 Flash 0731\", which publishes no SWE-bench Verified; tier S+ is the family class estimate.",
+      "Azure route of deepseek/deepseek-v4-flash retired 2026-12-03 (DeepInfra fallback behind it) and the one of deepseek-v4.1-flash retires 2026-12-15 (Fireworks fallback): re-check health and Pollen cost."
+    ]
   },
   "siliconflow": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "263e1ea4dd50dbd905268ea6f5d65a67",
-    "modelCount": 7,
-    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
+    "lastAudited": "2026-12-03",
+    "fingerprint": "3fab8f841388e2fd8048b4706bf7d975",
+    "modelCount": 8,
+    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
+    "pending": [
+      "XingChenAGI/Xing4.1-Preview tier S+ is an estimate: no SWE-bench Verified figure, limited-time free with no end date.",
+      "Liveness is document-based: api.siliconflow.cn/v1/models answers 401 without a key."
+    ]
   },
   "requesty": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "1fd64fed1b3e128563a62f9376c2a95a",
-    "modelCount": 8,
+    "lastAudited": "2026-12-03",
+    "fingerprint": "84b67a5b243a4d49647b67465e3681a8",
+    "modelCount": 4,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
     "pending": [
       "Removals inferred from router catalogs and directory; no authenticated calls."
     ]
   },
   "orcarouter": {
-    "lastAudited": "2026-11-22",
+    "lastAudited": "2026-12-03",
     "fingerprint": "e88121fd8aa40425f70689c417ae8d48",
     "modelCount": 6,
-    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
+    "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
+    "pending": [
+      "deepseek/deepseek-v4-flash-free keeps 79.0%, the April preview checkpoint figure in Max mode (the snapshot the route pinned at the 2026-12-03 audit); re-check which release the route serves.",
+      "tencent/hy4-preview-free: Qiniu, SiliconFlow and Tencent Cloud TokenHub retire Hy4 Preview on 2026-12-07, while OrcaRouter announces no end date and hides its upstream. Re-check the route after that date.",
+      "The two Tencent free ids carry an empty supported_endpoint_types array in /v1/models while /api/pricing lists them on the openai endpoint; needs one keyed call."
+    ]
   },
   "vercel-gateway": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "70b919e74179975a7612173f15b51063",
+    "lastAudited": "2026-12-03",
+    "fingerprint": "61d72c268241f44e9cc3c41494c62161",
     "modelCount": 4,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
     "pending": [
-      "Ampersand chat compatibility; zero-price access after credit exhaustion.",
-      "Beam/Lightning serving precision unknown."
+      "Zero-price access after credit exhaustion is undocumented (FAQ: every request needs a positive credit balance).",
+      "The $0 promotions are limited-time (Flint 1.1 since 2026-12-02, Beam Contributor since 2026-12-01).",
+      "Served precision of Beam and Lightning is unknown (quantization null on every endpoint)."
     ]
   },
   "ollama-cloud": {
-    "lastAudited": "2026-11-22",
-    "fingerprint": "db9e981549dccd45c8082f6763bfa468",
-    "modelCount": 20,
+    "lastAudited": "2026-12-03",
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e",
+    "modelCount": 0,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested.",
-    "pending": [
-      "Free starter-model set not public; existing survivors retained, additions held."
-    ]
+    "status": "retired-from-free-catalog"
   },
   "runcrate": {
-    "lastAudited": "2026-11-22",
+    "lastAudited": "2026-12-03",
     "fingerprint": "51dfe9762291ea3cb7363e51e63c5d54",
     "modelCount": 6,
     "verificationMethod": "Official public catalogs and documentation; authenticated inference not tested."
   },
   "cheapllm": {
-    "lastAudited": "2026-11-22",
-    "modelCount": 1,
+    "lastAudited": "2026-12-03",
     "fingerprint": "4c611d67406892db6962ebcab9af1432",
-    "verificationMethod": "Official free terms and public model catalog; authenticated inference not tested."
+    "modelCount": 1,
+    "verificationMethod": "Official free terms and public model catalog; authenticated inference not tested.",
+    "pending": [
+      "Paid prices change on 2026-12-09 ($0.06 input / $0.011 cached input / $0.50 output per million tokens) while /api/config still carries the old ones; no effect on the free tier. Re-check at the next audit.",
+      "Tier S+ with score \"-\" is a class estimate: no official SWE-bench Verified figure for DeepSeek V4.1 Flash 1017."
+    ]
   }
 }
