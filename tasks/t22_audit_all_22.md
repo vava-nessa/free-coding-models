@@ -1,9 +1,23 @@
 ---
 id: t22
 title: Audit all 22 model providers with GLM 5.4, two at a time
-status: Review
+status: Done
 created: 2026-12-03
-updated: 2026-12-06T23:00:00Z
+updated: 2026-12-07T18:10:00Z
+report: |
+  ## Changes
+  - All 22 providers audited against their live sources by GLM 5.4 researchers, two at a time, each result re-read by the master before anything was applied.
+  - sources.js: 21 providers, 189 rows, 188 live models (was 22 providers, 222 rows). Ollama Cloud retired with its 20 rows, 28 real removals, 17 additions, 44 changed rows, 13 rows re-tiered for the one-model-one-tier rule, 13 unsourced scores shown as "-".
+  - Derived files synced (README, docs, website catalog, audit_state.json, provider metadata) and the version bumped to 0.6.3. Tests: 1255 / 1255.
+  - Released as 0.6.3: npm, tag, GitHub Release and Docker image verified (details in "Publication confirmed").
+  ## Decisions
+  - One tier per model everywhere, and no SWE score without a traceable source.
+  - The CI npm token had expired, so vava published 0.6.3 from her Mac. Tag, GitHub Release and Docker image were done by hand on the published tree (5121ee7).
+  - Left for vava: rotate NPM_TOKEN or move release.yml to trusted publishing before the next CI release.
+  ## Files
+  - sources.js, test/test.js, src/core/provider-metadata.js, audit_state.json, package.json, changelog/v0.6.3.md
+  - README.md, docs/providers.md, scripts/generate-provider-table.mjs
+  - website/src/_fcm-sources/sources.js, website/src/lib/providers.ts, website/src/content/docs/core/providers.mdx, website/src/components/Logo.tsx
 ---
 
 ## Goal
@@ -17,7 +31,7 @@ Follow .pi/skills/update_models/SKILL.md (v2). Researchers are read-only: they r
 - [x] Diffs consolidated into one table for user review.
 - [x] Approved diffs applied to sources.js, audit_state.json and docs updated. (all D4 rows resolved on 2026-12-06, shipped in the 0.6.3 commit)
 - [x] pnpm test, typecheck and pnpm start pass. (1255 / 1255 tests, typecheck 0 errors, TUI smoke test in tmux)
-- [ ] Final diff reviewed; publication status recorded accurately. (diff reviewed on 2026-12-06 and 2026-12-07; npm publication pending when the 0.6.3 commit was pushed, result recorded in the "Publication" section below)
+- [x] Final diff reviewed; publication status recorded accurately. (diff reviewed on 2026-12-06 and 2026-12-07; result recorded in the "Publication confirmed" section below)
 
 ## Progress
 - Skill located (.pi/skills/update_models/SKILL.md) and read. User selected all 22 providers.
@@ -424,7 +438,7 @@ Next in flight: no researcher. Waiting for vava's answers to the second card ser
 - Nothing had moved in two days: same working tree, main level with origin at 0bb0def, npm and package.json at 0.6.2.
 - apply.mjs replayed from the pristine backup with the two flags on. The replay reproduces the 2026-12-04 catalog byte for byte, so the new file differs from it by exactly 4 lines: scaleway qwen3-235b-a22b-instruct-2507 45.2% -> '-' (tier A kept); pollinations deepseek 79.0% -> '-' (S+ kept); DashScope deepseek-v4-flash-0731 moved from tier A to S+ (one tier per model: the same model, also with score '-', is S+ on scaleway, pollinations and orcarouter; DeepSWE 54.4 is not a SWE-bench Verified figure); SiliconFlow quota string 8 -> 7 free models (8 on the audit day, Xing4.0-29B offline since 2026-12-04, so the string matches the 7 live rows shown next to it; the count follows the catalog rows, the pricing page answers a login wall to curl today).
 - Cross-provider check on the final catalog (xpost.mjs): 0 tier disagreement groups, exact labels and release-dropped families alike.
-- Ground truth (catalog-diff.log): removed 50 (20 Ollama Cloud, 4 id swaps, 28 real removals), added 17, changed 44, unchanged 128; 13 rows nulled; 222 -> 189 raw rows, 188 live.
+- Ground truth (catalog-diff.log): removed 50 (20 Ollama Cloud, 2 Beam id swaps, 28 real removals), added 17, changed 44, unchanged 128; 13 rows nulled; 222 -> 189 raw rows, 188 live.
 - audit_state.json regenerated with the notes updated (scaleway: score "-" and tier A class estimate; pollinations: alias note; orcarouter: note on the kept 79.0%): 33 pending notes on 16 entries, verified in a fresh process (audit-state-verify.mjs).
 - docs/providers.md regenerated with the real clock: unchanged (21 providers / 188 live). The SiliconFlow row was copied into README.md and providers.mdx (sync-row.mjs); the 3 table copies are identical.
 - changelog/v0.6.3.md finalised: release date 2026-12-07 (local date of the release commit, the convention of the previous changelogs), 13 nulled rows, the DeepSeek V4 Flash tier line, SiliconFlow 7 free models, Xing4.0 29B already hidden.
@@ -432,4 +446,15 @@ Next in flight: no researcher. Waiting for vava's answers to the second card ser
 - Checks before the commit: pnpm test 1255 / 1255 (fifth run); website typecheck 0 errors; website lint exit 0 (33 pre-existing warnings); website build ok with the v0.6.3 badge in the bundle; web dashboard vite build ok (the prepack step without the favicon pass, which rewrites tracked images), working tree unchanged; pnpm start in tmux: v0.6.3 header, 6 mode switches with Z, exit code 0, empty stderr.
 - Forbidden dashes: 0 in text written by the audit. Row-level check on sources.js (dash-rows.mjs, dash-rename.mjs): the 12 dashes on added row lines all sit inside comments kept from the original rows.
 
+### Publication confirmed (2026-12-07)
+- Commit fb040f1 (subject "0.6.3 - provider audit: Ollama Cloud retired, 28 removed, 17 added") pushed to main. CI Tests, Security Audit and Commit Log green. The Release workflow (run 47713601230) failed at "Publish to npm": E404 on PUT https://registry.npmjs.org/free-coding-models, 3 attempts. The NPM_TOKEN secret dates from 2026-09-05 and still worked on 2026-11-22 for 0.6.2, so an expired token is the inferred cause (the secret value cannot be read). Its tag and GitHub Release steps were skipped.
+- Decisions of vava: full 0.6.3 bump, then a local publish from her Mac ("Publier depuis ton Mac") instead of a new token or trusted publishing.
+- dependabot commit 5121ee7 (PR 215, pnpm-lock.yaml only) landed on main before the publish. Local main was fast-forwarded to it; the shipped files are identical to fb040f1.
+- Local publish by vava at 18:52 CET (npm login, then npm publish --access public): PUT 202, version visible on the registry at 18:57 CET, dist-tags.latest = 0.6.3. Consequence: no provenance badge and no Discord notification for 0.6.3.
+- Published tarball: 430 files, 1,473,586 bytes packed, 4,249,746 bytes unpacked, sha1 bbec20fee1c02121060b64ce37f6b0714a1af5a1, byte-identical to the local pack of 5121ee7 (prepack ran the favicon pass with ImageMagick). The tarball served by npm has the same sha1.
+- Tag v0.6.3 created by hand on 5121ee7 and pushed. GitHub Release v0.6.3 created by hand with the notes of changelog/v0.6.3.md minus its header line, verified identical (5053 chars): https://github.com/vava-nessa/free-coding-models/releases/tag/v0.6.3
+- Docker: the workflow_run trigger was skipped after the failed Release (run 47713784747), so docker.yml was dispatched by hand (run 47885233396, test_mode false): success in 2m41s. Image ghcr.io/vava-nessa/free-coding-models, tags 0.6.3, latest and 5121ee7 on one digest, linux/amd64 and linux/arm64, readable with an anonymous pull token. Trivy scan and Discord notification are skipped for manual dispatches.
+- npm verification: npm install -g free-coding-models@0.6.3 into ~/.local (first on the PATH; the old Homebrew copy stays at 0.5.91 behind it). free-coding-models --help exits 0 from the home folder. The installed package is a registry copy (430 own files, bin symlink into ~/.local/lib/node_modules, no link to the repo). Its catalog: 21 providers, 189 rows, 188 live models, no ollama-cloud. Web dashboard files present and web/server.js parses. Clean install in a throwaway prefix: exit 0. TUI smoke test in tmux with the installed binary: v0.6.3 header, 34 rows rendered, 0 Ollama row, exit code 0, empty stderr.
+- Recount on the released catalog against 0bb0def (truth.mjs): removed 50 = 20 Ollama Cloud + 2 Beam renames + 28 real removals (Gemini 2.5 Pro and Flash were already hidden by date); added 17 = 2 Beam contributor rows + 15 new rows; changed 44 (tier 28, sweScore 29, ctx 1, dates 4); unchanged 128; live rows 220 -> 188. The 28 tier changes split into 13 rows aligned across hosts and 15 rows whose tier follows a corrected score.
+- Not done, left for vava: NPM_TOKEN secret to rotate (or release.yml to move to trusted publishing). The weekly "Check Catalog Drift" and "Update Benchmarks" workflows have failed every week since at least 2026-11-02 (Update Benchmarks on a git push, Check Catalog Drift in its issue step); the drift check of 2026-12-07 reports 7 context differences with models.dev (6 on 2026-11-30).
 
