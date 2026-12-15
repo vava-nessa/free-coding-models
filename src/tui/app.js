@@ -93,7 +93,7 @@ import chalk from 'chalk'
 import { createRequire } from 'module'
 import { randomUUID } from 'crypto'
 import { MODELS, sources } from '../../sources.js'
-import { getAvg, getVerdict, getUptime, getP95, getJitter, getStabilityScore, sortResults, filterByTier, parseArgs, TIER_ORDER, VERDICT_ORDER, TIER_LETTER_MAP, scoreModelForTask, getTopRecommendations, TASK_TYPES, PRIORITY_TYPES, CONTEXT_BUDGETS, formatResultsAsJSON } from '../core/utils.js'
+import { getAvg, getVerdict, getUptime, getP95, getJitter, getStabilityScore, sortResults, filterByTier, parseArgs, TIER_ORDER, VERDICT_ORDER, TIER_LETTER_MAP, scoreModelForTask, getTopRecommendations, TASK_TYPES, PRIORITY_TYPES, CONTEXT_BUDGETS, formatResultsAsJSON, resetResultForLiveProbe } from '../core/utils.js'
 import { loadConfig, saveConfig, getApiKey, resolveApiKeys, addApiKey, removeApiKey, isProviderEnabled, persistApiKeysForProvider } from '../core/config.js'
 import { setLocale } from '../core/i18n/index.js'
 import { buildMergedModels } from '../core/model-merger.js'
@@ -622,7 +622,9 @@ export async function runApp(cliArgs, config, startupOptions = {}) {
       const providerApiKey = getApiKey(state.config, r.providerKey) ?? null
       r.hasApiKey = !!providerApiKey
       const providerUrl = sources[r.providerKey]?.url ?? sources.nvidia.url
-      let { code, ms, quotaPercent } = await ping(providerApiKey, r.modelId, r.providerKey, providerUrl)
+      let { code, ms, quotaPercent, rateLimits } = await ping(providerApiKey, r.modelId, r.providerKey, providerUrl)
+      // 📖 Keep the last limits a provider declared; a timeout returns none, so keep the old ones.
+      if (rateLimits) r.rateLimits = rateLimits
 
       if ((quotaPercent === null || quotaPercent === undefined) && providerApiKey) {
         const providerQuota = await getProviderQuotaPercentCached(r.providerKey, providerApiKey)
@@ -688,12 +690,17 @@ export async function runApp(cliArgs, config, startupOptions = {}) {
 
   // 📖 JSON output mode: skip TUI, output results as JSON after initial pings
   if (cliArgs.jsonMode) {
-    console.log(chalk.cyan('  ⚡ Pinging models for JSON output...'))
-    console.log()
+    // 📖 Progress goes to stderr: stdout must hold ONLY the JSON so `--json | jq` parses.
+    process.stderr.write(chalk.cyan('  ⚡ Pinging models live for JSON output...') + '\n')
 
-    // 📖 Run initial pings
-    const initialPing = Promise.all(state.results.map(r => pingModel(r)))
-    await initialPing
+    // 📖 Issue #217: every number in the JSON comes from this run's probe. Drop the
+    // 📖 cached ping history and probe-cache state first, then probe each model once
+    // 📖 and stamp the moment it answered (or timed out after PING_TIMEOUT).
+    for (const r of state.results) resetResultForLiveProbe(r)
+    await Promise.all(state.results.map(async (r) => {
+      await pingModel(r)
+      r.checkedAt = new Date().toISOString()
+    }))
 
     // 📖 Calculate final stats
     state.results.forEach(r => {

@@ -58,7 +58,7 @@ Default (no tool flag) = OpenCode CLI. Press `Z` in the TUI to cycle tools witho
 
 | Flag | Type | Description |
 |------|------|-------------|
-| `--json` | boolean | Skip the TUI, print all model results as a JSON array and exit. Combine with `jq` for scripting. |
+| `--json` | boolean | Skip the TUI, probe every model live once, print the results as a JSON array and exit. Cached pings are never mixed in, so the output is safe to use for picking a model right now. Each row carries `checkedAt` (ISO time of the probe), `source` (`probe`), `status` (`up`, `timeout`, `down`, `auth_error`, `noauth`) and `rateLimits` (limits the provider declared in its headers, `null` when it sends none). Progress goes to stderr, so stdout is pure JSON for `jq`. |
 | `--fiable` | boolean | Wait 10s, pick the most reliable model by avg + stability + uptime, print `provider/model_id` and exit. |
 | `--web`, `--gui`, `web` | boolean / subcommand | Launch the Web Dashboard instead of the TUI (default port 3333). See [web-dashboard.md](./web-dashboard.md). |
 | `--help`, `-h` | boolean | Print the full help text with all flags and exit. |

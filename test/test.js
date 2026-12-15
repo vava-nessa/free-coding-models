@@ -40,7 +40,7 @@ import {
   scoreModelForTask, getTopRecommendations, TASK_TYPES, PRIORITY_TYPES, CONTEXT_BUDGETS,
   formatCtxWindow, labelFromId, resolveSecurityAction,
   parseIcaclsOutput, shouldSkipSecurityWarn,
-  formatResultsAsJSON,
+  formatResultsAsJSON, resetResultForLiveProbe,
   detectTerminalCapabilities,
   isProbeFailedRow, selectProbeFailedRows, PROBE_FAILED_STATUSES,
   resolveEnvPlaceholderValue, isPureEnvPlaceholder,
@@ -134,7 +134,7 @@ import {
   buildBenchmarkRequest,
   benchmarkModel,
 } from '../src/core/benchmark.js'
-import { buildChatCompletionPingBody, buildPingRequest, ping, extractQuotaPercent, getProviderSessionHeaders } from '../src/core/ping.js'
+import { buildChatCompletionPingBody, buildPingRequest, ping, extractQuotaPercent, extractRateLimits, getProviderSessionHeaders } from '../src/core/ping.js'
 
 // ─── Helper: create a mock model result ──────────────────────────────────────
 // 📖 Builds a minimal result object matching the shape used by the main script
@@ -1044,6 +1044,23 @@ describe('sources.js data integrity', () => {
     assert.ok(model, 'cheapllm should list deepseek-v4.1-flash-1017')
     assert.equal(model[4], '655k', 'cheapllm context should match context_length 655360')
     assert.equal(providerMetadataModule.ENV_VAR_NAMES.cheapllm, 'CHEAPLLM_API_KEY')
+  })
+  it('sources object has freepi with correct structure', () => {
+    assert.ok(sources.freepi, 'sources.freepi should exist')
+    assert.equal(sources.freepi.name, 'FreePi')
+    assert.equal(sources.freepi.url, 'https://inference.freepi.ai/v1/chat/completions')
+    // 📖 Daily allowance renews every day with no card, so the badge is 'free'.
+    assert.equal(sources.freepi.quotaCode, 'free')
+    // 📖 Guard the live-verified id (GET https://inference.freepi.ai/v1/models, 2026-12-15).
+    const model = sources.freepi.models.find((m) => m[0] === 'deepseek-v4.1-flash')
+    assert.ok(model, 'freepi should list deepseek-v4.1-flash')
+    assert.equal(model[4], '128k')
+    assert.equal(providerMetadataModule.ENV_VAR_NAMES.freepi, 'FREEPI_API_KEY')
+    // 📖 The consent gate, ads and data use must stay visible to the user in Settings.
+    const details = providerMetadataModule.PROVIDER_METADATA.freepi.detailedLimits
+    assert.match(details, /I agree/)
+    assert.match(details, /Sponsored/)
+    assert.match(details, /model training/)
   })
 
 })
@@ -8210,6 +8227,64 @@ describe('formatResultsAsJSON limit handling', () => {
     const rows = [mockResult(), mockResult(), mockResult()]
     const parsed = JSON.parse(formatResultsAsJSON(rows, 'avg', 2))
     assert.equal(parsed.length, 2)
+  })
+})
+
+describe('--json live probe freshness (issue #217)', () => {
+  it('resetResultForLiveProbe drops cached pings, stats and the probe-cache hide flag', () => {
+    const r = mockResult({ pings: [{ ms: 120, code: '200' }, { ms: 140, code: '200' }], status: 'up', avg: 130, verdict: 'Perfect' })
+    r.hidden = true
+    r.fromProbeCache = true
+    resetResultForLiveProbe(r)
+    assert.deepEqual(r.pings, [])
+    assert.equal(r.status, null)
+    assert.equal(r.avg, null)
+    assert.equal(r.verdict, null)
+    assert.equal(r.hidden, false)
+    assert.equal(r.fromProbeCache, false)
+  })
+
+  it('a model that times out right now reports timeout with no stale avgPing', () => {
+    // 📖 Before the fix the fresh timeout was averaged with old 200s and kept avg 130.
+    const r = mockResult({ pings: [{ ms: 120, code: '200' }, { ms: 140, code: '200' }], status: 'up' })
+    resetResultForLiveProbe(r)
+    r.pings.push({ ms: 'TIMEOUT', code: '000' })
+    r.status = 'timeout'
+    r.avg = getAvg(r)
+    r.checkedAt = '2026-12-15T12:00:00.000Z'
+    const [row] = JSON.parse(formatResultsAsJSON([r]))
+    assert.equal(row.status, 'timeout')
+    assert.equal(row.avgPing, null)
+    assert.equal(row.latestPing, null)
+    assert.equal(row.checkedAt, '2026-12-15T12:00:00.000Z')
+    assert.equal(row.source, 'probe')
+  })
+
+  it('rows without a probe timestamp are labelled as cache', () => {
+    const [row] = JSON.parse(formatResultsAsJSON([mockResult()]))
+    assert.equal(row.checkedAt, null)
+    assert.equal(row.source, 'cache')
+    assert.equal(row.rateLimits, null)
+  })
+
+  it('extractRateLimits maps explicit windows and never guesses ambiguous ones', () => {
+    const limits = extractRateLimits(new Headers({
+      'x-ratelimit-limit-requests-day': '1000',
+      'x-ratelimit-limit-tokens-minute': '60000',
+      'x-ratelimit-limit-requests': '30',
+      'x-ratelimit-remaining-requests': '29',
+    }))
+    assert.equal(limits.requestsPerDay, 1000)
+    assert.equal(limits.tokensPerMinute, 60000)
+    assert.equal(limits.requestsPerMinute, null)
+    assert.deepEqual(limits.requests, { limit: 30, remaining: 29 })
+    assert.equal(limits.tokens, null)
+  })
+
+  it('extractRateLimits reads OpenRouter-style generic headers and returns null without any', () => {
+    const openrouter = extractRateLimits(new Headers({ 'x-ratelimit-limit': '20', 'x-ratelimit-remaining': '19' }))
+    assert.deepEqual(openrouter.requests, { limit: 20, remaining: 19 })
+    assert.equal(extractRateLimits(new Headers({ 'content-type': 'application/json' })), null)
   })
 })
 

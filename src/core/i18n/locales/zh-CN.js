@@ -638,7 +638,7 @@ export default Object.freeze({
   'common.error': '错误',
   'cli.flag.best': '仅显示最高等级模型（A+、S、S+）',
   'cli.flag.fiable': '运行 10 秒可靠性分析模式',
-  'cli.flag.json': '以 JSON 格式输出，便于脚本和自动化处理',
+  'cli.flag.json': '实时探测每个模型一次，并以 JSON 格式输出结果',
   'cli.flag.tier': '按等级系列筛选模型',
   'cli.flag.recommend': '启动时打开智能推荐',
   'cli.flag.premium': '启动时启用 S 级筛选和评价排序',

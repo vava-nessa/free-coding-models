@@ -29,7 +29,7 @@
  *   📖 Secondary: https://swe-rebench.com (independent evals, scores are lower)
  *   📖 Leaderboard tracker: https://www.marc0.dev/en/leaderboard
  *
- *   @exports nvidiaNim, groq, cerebras, sambanova, openrouter, githubModels, mistral, codestral, scaleway, googleai, zai, qwen, cloudflare, ovhcloud, opencodeZen, kilo, llm7, routeway, novita, ollamaCloud, pollinations, siliconflow, requesty, orcarouter, vercelGateway, onomeo, runcrate, cheapllm — model arrays per active provider
+ *   @exports nvidiaNim, groq, cerebras, sambanova, openrouter, githubModels, mistral, codestral, scaleway, googleai, zai, qwen, cloudflare, ovhcloud, opencodeZen, kilo, llm7, routeway, novita, ollamaCloud, pollinations, siliconflow, requesty, orcarouter, vercelGateway, onomeo, runcrate, cheapllm, freepi — model arrays per active provider
  *   📖 Retired providers (mistral, codestral, novita) stay exported as empty arrays so
  *      provider-metadata/config imports keep working, but they are absent from the
  *      `sources` map since the 2026-11-22 audit.
@@ -911,6 +911,29 @@ export const cheapllm = [
   ['deepseek-v4.1-flash-1017', 'DeepSeek V4.1 Flash 1017', 'S+', '-', '655k'], // Fixed (2026-12-03 audit): ctx '262k' -> '655k' (live value: /v1/models reports context_length and max_model_len 655360 (the deployment caps there although upstream supports 1,048,576); the stored 262k was the context_length read on 2026-11-22)
 ]
 
+// 📖 FreePi source - https://www.freepi.ai/docs/api (issue #219, proposed by its maker)
+// 📖 OpenAI-compatible API: https://inference.freepi.ai/v1/chat/completions (also /v1/responses
+// 📖 and an Anthropic-compatible /v1/messages served at https://inference.freepi.ai, same key).
+// 📖 Free access verified 2026-12-15 against https://www.freepi.ai/docs/models-and-limits: every
+// 📖 account gets a free daily allowance whose size is set by the server and not published;
+// 📖 past it, requests drop to a slower spare-capacity lane instead of failing.
+// 📖 ⚠️ Ad-supported, with two behaviours users must know about (docs/api + docs/ads-and-privacy):
+// 📖   - first-turn consent gate: the first message of each new session gets a Terms/Privacy
+// 📖     prompt instead of an answer; the user replies "I agree" to continue.
+// 📖   - prompts, code and outputs are stored, used for ad targeting and model training, and may
+// 📖     be sold or shared with inference and ad partners; answers can carry a labeled Sponsored
+// 📖     suggestion when the agent is choosing a developer tool.
+// 📖 Id checked live against the public https://inference.freepi.ai/v1/models (no key needed,
+// 📖 one model). The endpoint reports no context length: 128k comes from FreePi's own Kimi Code
+// 📖 sample config (max_context_size = 131072) in docs/api.
+// 📖 quotaCode 'free' because the allowance renews every day and never asks for a card.
+export const freepi = [
+  // ── S+ tier — SWE-bench Verified ≥70% ──
+  // 📖 No published SWE-bench Verified score, so '-'; tier follows the DeepSeek V4.1 Flash
+  // 📖 rows already in the catalog (cheapllm.shop, Runcrate, Scaleway: same model family).
+  ['deepseek-v4.1-flash', 'DeepSeek V4.1 Flash', 'S+', '-', '128k'],
+]
+
 // 📖 All sources combined - used by the main script
 // 📖 Each source has: name (display), url (API endpoint), models (array of model tuples)
 // 📖 Providers ordered by generosity of free tier (most generous first)
@@ -1138,6 +1161,13 @@ export const sources = {
     quota: 'Free · beta ended · 25k in / 5k out tokens/hour · no card', // Updated (2026-12-03 audit)
     quotaCode: 'free',
     models: cheapllm,
+  },
+  freepi: {
+    name: 'FreePi',
+    url: 'https://inference.freepi.ai/v1/chat/completions',
+    quota: 'Free · daily allowance (size unpublished) · ad-supported · trains on your code',
+    quotaCode: 'free',
+    models: freepi,
   },
 }
 

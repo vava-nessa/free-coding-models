@@ -41,7 +41,7 @@
  * @exports sortResults, filterByTier, findBestModel, parseArgs
  * @exports scoreModelForTask, getTopRecommendations
  * @exports TIER_ORDER, VERDICT_ORDER, TIER_LETTER_MAP, TASK_TYPES, PRIORITY_TYPES, CONTEXT_BUDGETS
- * @exports parseCtxToK, parseSweToNum, formatCtxWindow, labelFromId, NEW_MODELS, getVersionStatusInfo, formatResultsAsJSON
+ * @exports parseCtxToK, parseSweToNum, formatCtxWindow, labelFromId, NEW_MODELS, getVersionStatusInfo, formatResultsAsJSON, resetResultForLiveProbe
  *
  * @see bin/free-coding-models.js — main CLI that imports these utils
  * @see sources.js — model definitions consumed by these functions
@@ -1141,6 +1141,34 @@ export function getVersionStatusInfo(updateState, latestVersion, startupLatestVe
  * @param {number} limit — Maximum number of results to return (0 = all)
  * @returns {string} JSON string of formatted results
  */
+/**
+ * 📖 resetResultForLiveProbe (issue #217): wipe every measured field on a result row so
+ * 📖 `--json` reports ONLY what this run's probe saw. Before this, rows were seeded from
+ * 📖 the ping cache and the probe cache, and the single fresh ping was averaged with up
+ * 📖 to 300 old ones: a model that had just timed out kept a healthy old avgPing.
+ * 📖 Also un-hides rows the probe cache auto-hid as broken, so no model silently drops
+ * 📖 out of the JSON; the live probe decides its status instead.
+ *
+ * @param {object} r — mutable result row from the TUI state
+ * @returns {object} the same row, reset
+ */
+export function resetResultForLiveProbe(r) {
+  r.pings = []
+  r.status = null
+  r.httpCode = null
+  r.verdict = null
+  r.avg = null
+  r.p95 = null
+  r.jitter = null
+  r.stability = null
+  r.uptime = null
+  r.rateLimits = null
+  r.checkedAt = null
+  r.hidden = false
+  r.fromProbeCache = false
+  return r
+}
+
 export function formatResultsAsJSON(results, sortBy = 'avg', limit = 0) {
   // 📖 Only slice for a usable positive limit: a negative limit used to drop the
   // 📖 last row(s) via slice(0, -1), and 0/undefined means "all results".
@@ -1154,7 +1182,8 @@ export function formatResultsAsJSON(results, sortBy = 'avg', limit = 0) {
       tier: r.tier || null,
       sweScore: r.sweScore || null,
       context: r.ctx || null,
-      latestPing: (r.pings && r.pings.length > 0) ? r.pings[r.pings.length - 1].ms : null,
+      // 📖 A timed-out ping stores ms 'TIMEOUT': report null, the status says why.
+      latestPing: (r.pings && r.pings.length > 0 && Number.isFinite(r.pings[r.pings.length - 1].ms)) ? r.pings[r.pings.length - 1].ms : null,
       avgPing: (Number.isFinite(r.avg)) ? r.avg : null,
       p95: (Number.isFinite(r.p95)) ? r.p95 : null,
       jitter: (Number.isFinite(r.jitter)) ? r.jitter : null,
@@ -1162,7 +1191,13 @@ export function formatResultsAsJSON(results, sortBy = 'avg', limit = 0) {
       uptime: (Number.isFinite(r.uptime)) ? r.uptime : null,
       verdict: r.verdict || null,
       status: r.status || null,
-      httpCode: r.httpCode || null
+      httpCode: r.httpCode || null,
+      // 📖 Issue #217: freshness. `checkedAt` is when this run measured the row;
+      // 📖 `source` says whether the numbers come from that live probe or from cache.
+      checkedAt: r.checkedAt || null,
+      source: r.checkedAt ? 'probe' : 'cache',
+      // 📖 Limits the provider declared in its response headers, null when it sent none.
+      rateLimits: r.rateLimits || null,
     }))
     .slice(0, effectiveLimit)
 

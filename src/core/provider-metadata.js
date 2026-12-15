@@ -70,6 +70,7 @@ export const ENV_VAR_NAMES = {
   onomeo:     'ONOMEO_API_KEY',
   runcrate:   'RUNCRATE_API_KEY',
   cheapllm:   'CHEAPLLM_API_KEY',
+  freepi:     'FREEPI_API_KEY',
   // 📖 Providers whose OpenCode/Kilo config writers reference {env:VAR} - names
   // 📖 must match those tables exactly (see opencode.js / kilo.js).
   huggingface: 'HUGGINGFACE_API_KEY',
@@ -436,6 +437,15 @@ export const PROVIDER_METADATA = {
     // 📖 /docs gives the same figures and the paid prices that start on 2026-12-09.
     rateLimits: 'Free · beta ended · 25k in / 5k out tokens per hour · no card',
     detailedLimits: 'The beta has ended: every account keeps a free tier of 25,000 input and 5,000 output tokens per hour, per account over a rolling hour, with no card.\nNothing is charged unless you add a payment method yourself.\nFrom 9 December 2026 the paid prices are $0.06 input, $0.011 cached input and $0.50 output per million tokens (priority credit: 50% off).\nThe /terms page (last updated 2026-11-25) still carries the beta wording with a 5,000 / 1,000 floor, which the live free tier exceeds.\nOne model: deepseek-v4.1-flash-1017 (OpenAI-compatible /v1/chat/completions, /v1/responses, and an Anthropic-compatible /v1/messages), 655,360-token context, text and image input, tool calls, streaming.',
+  },
+  freepi: {
+    label: 'FreePi',
+    color: chalk.rgb(255, 170, 60),
+    signupUrl: 'https://www.freepi.ai/dashboard/api',
+    signupHint: 'Sign in → Dashboard → API → copy your key (no card)',
+    // 📖 Verified 2026-12-15 on /docs/models-and-limits, /docs/api and /docs/ads-and-privacy.
+    rateLimits: 'Free daily allowance (size unpublished) · then a slower lane · ad-supported',
+    detailedLimits: 'Every account gets a free daily allowance; FreePi sets its size on the server and does not publish it (account age can change it). Past it, requests run on a slower spare-capacity lane instead of failing, and the allowance resets the next day.\nFirst-turn consent: the first message of each new session gets a Terms and Privacy prompt instead of an answer. Reply "I agree" in your coding tool to continue.\nAd-supported: when your agent is choosing a developer tool, an answer can include a clearly labeled Sponsored suggestion.\nData: prompts, code, tool outputs and responses are stored, used for ad targeting and model training, and may be sold or shared with inference and ad partners, with no opt-out after consent. Do not send secrets or code you are not allowed to share.\nOne model: deepseek-v4.1-flash (OpenAI-compatible /v1/chat/completions and /v1/responses, Anthropic-compatible /v1/messages), 128k context, up to 4 concurrent sessions.',
   },
 }
 

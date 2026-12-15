@@ -47,6 +47,7 @@ services:
       ONOMEO_API_KEY: ${ONOMEO_API_KEY:-}
       RUNCRATE_API_KEY: ${RUNCRATE_API_KEY:-}
       CHEAPLLM_API_KEY: ${CHEAPLLM_API_KEY:-}
+      FREEPI_API_KEY: ${FREEPI_API_KEY:-}
     volumes:
       - fcm-data:/home/fcm
 

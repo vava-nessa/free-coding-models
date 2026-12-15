@@ -76,6 +76,9 @@ export const PROVIDER_AUTH_ENDPOINTS = {
   // 📖 cheapllm.shop serves /v1/models without a key (200), but sends 401 for a wrong
   // 📖 Bearer token, so /v1/models is a valid auth check here (verified 2026-11-22).
   cheapllm:     { url: 'https://cheapllm.shop/v1/models', method: 'GET' },
+  // 📖 FreePi's /v1/models is public and answers 200 even for a wrong key, so it cannot
+  // 📖 validate one; the chat completion fallback returns 401 "Invalid API key" (verified 2026-12-15).
+  freepi:       null,
   together:     { url: 'https://api.together.xyz/v1/models',        method: 'GET' },
   perplexity:   { url: 'https://api.perplexity.ai/v1/models',       method: 'GET' },
   chutes:       { url: 'https://chutes.ai/v1/models',               method: 'GET' },

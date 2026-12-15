@@ -24,7 +24,7 @@ import { t } from '../core/i18n/index.js'
 const ANALYSIS_FLAGS = [
   { flag: '--best', description: 'Show only top tiers (A+, S, S+)' },
   { flag: '--fiable', description: 'Run the 10s reliability analysis mode' },
-  { flag: '--json', description: 'Output results as JSON for scripts/automation' },
+  { flag: '--json', description: 'Probe every model live once and output the results as JSON' },
   { flag: '--tier <S|A|B|C>', description: 'Filter models by tier family' },
   { flag: '--recommend', description: 'Open Smart Recommend immediately on startup' },
   { flag: '--premium', description: 'Start with S-tier filter + verdict sort (you can reset it in-app)' },

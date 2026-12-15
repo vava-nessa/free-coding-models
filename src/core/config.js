@@ -210,6 +210,7 @@ const ENV_VARS = {
   onomeo:     'ONOMEO_API_KEY',
   runcrate:   'RUNCRATE_API_KEY',
   cheapllm:   'CHEAPLLM_API_KEY',
+  freepi:     'FREEPI_API_KEY',
 }
 
 // 📖 Smart Router defaults are intentionally conservative: balanced probing,

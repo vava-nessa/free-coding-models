@@ -28,7 +28,8 @@
  *   - `markDisabledThinkingUnsupported`: Cache strict providers that reject the optional thinking control
  *   - `shouldUseDisabledThinkingForProvider`: Decide whether a provider should receive disabled-thinking probes
  *   - `buildPingRequest`: Build provider-specific HTTP request for pinging
- *   - `ping`: Send async ping request with timeout; returns { code, ms, quotaPercent }
+ *   - `ping`: Send async ping request with timeout; returns { code, ms, quotaPercent, rateLimits }
+ *   - `extractRateLimits`: Read the limits a provider declares in its response headers (issue #217)
  *   - `getHeaderValue`: Helper to extract header value from Headers object or plain object
  *   - `extractQuotaPercent`: Parse rate limit headers to calculate remaining quota percentage
  *   - `fetchProviderQuotaPercent`: Fetch quota for a provider from dedicated endpoint/headers
@@ -274,6 +275,7 @@ export async function ping(apiKey, modelId, providerKey, url) {
       code,
       ms: Math.round(performance.now() - t0),
       quotaPercent: extracted ? extracted.percent : null,
+      rateLimits: extractRateLimits(resp.headers),
     }
   } catch (err) {
     const isTimeout = err.name === 'AbortError'
@@ -281,6 +283,7 @@ export async function ping(apiKey, modelId, providerKey, url) {
       code: isTimeout ? '000' : 'ERR',
       ms: isTimeout ? 'TIMEOUT' : Math.round(performance.now() - t0),
       quotaPercent: null,
+      rateLimits: null,
     }
   } finally {
     clearTimeout(timer)
@@ -321,6 +324,40 @@ export function extractQuotaPercent(headers) {
   }
 
   return null
+}
+
+// 📖 extractRateLimits (issue #217): report the limits a provider DECLARES in its
+// 📖 response headers, so `--json` callers can pick a model by real capacity.
+// 📖 Only headers whose window is explicit in their name map to a per-minute or
+// 📖 per-day field. The generic `x-ratelimit-limit-requests` / `-tokens` family has
+// 📖 no fixed window across providers (per minute on OpenAI, per day for Groq
+// 📖 requests), so it is reported as-is under `requests` / `tokens` instead of guessed.
+// 📖 Every field the provider does not send stays null; returns null when the
+// 📖 response carries no rate-limit header at all.
+export function extractRateLimits(headers) {
+  const num = (...keys) => {
+    for (const key of keys) {
+      const value = parseFloat(getHeaderValue(headers, key))
+      if (Number.isFinite(value)) return value
+    }
+    return null
+  }
+  const pair = (limitKeys, remainingKeys) => {
+    const limit = num(...limitKeys)
+    const remaining = num(...remainingKeys)
+    return limit === null && remaining === null ? null : { limit, remaining }
+  }
+  const limits = {
+    requestsPerMinute: num('x-ratelimit-limit-requests-minute', 'ratelimit-limit-requests-minute'),
+    requestsPerDay: num('x-ratelimit-limit-requests-day', 'x-ratelimit-limit-day', 'ratelimit-limit-requests-day'),
+    tokensPerMinute: num('x-ratelimit-limit-tokens-minute', 'ratelimit-limit-tokens-minute'),
+    requests: pair(
+      ['x-ratelimit-limit-requests', 'x-ratelimit-limit', 'ratelimit-limit-requests', 'ratelimit-limit'],
+      ['x-ratelimit-remaining-requests', 'x-ratelimit-remaining', 'ratelimit-remaining-requests', 'ratelimit-remaining'],
+    ),
+    tokens: pair(['x-ratelimit-limit-tokens'], ['x-ratelimit-remaining-tokens']),
+  }
+  return Object.values(limits).some(v => v !== null) ? limits : null
 }
 
 // ─── Provider endpoint quota polling ─────────────────────────────────────────

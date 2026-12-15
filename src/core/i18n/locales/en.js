@@ -638,7 +638,7 @@ export default Object.freeze({
   'common.error': 'Error',
   'cli.flag.best': 'Show only top tiers (A+, S, S+)',
   'cli.flag.fiable': 'Run the 10s reliability analysis mode',
-  'cli.flag.json': 'Output results as JSON for scripts and automation',
+  'cli.flag.json': 'Probe every model live once and output the results as JSON',
   'cli.flag.tier': 'Filter models by tier family',
   'cli.flag.recommend': 'Open Smart Recommend on startup',
   'cli.flag.premium': 'Start with S-tier filter and verdict sort',

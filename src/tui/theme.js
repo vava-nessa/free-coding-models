@@ -199,6 +199,7 @@ const PROVIDER_PALETTES = {
     onomeo: [240, 120, 60],
     runcrate: [95, 132, 255],
     cheapllm: [90, 230, 215],
+    freepi: [255, 170, 60],
     'ollama-cloud': [230, 230, 230],
   },
   light: {
@@ -236,6 +237,7 @@ const PROVIDER_PALETTES = {
     onomeo: [150, 55, 10],
     runcrate: [26, 43, 120],
     cheapllm: [0, 120, 115],
+    freepi: [160, 85, 0],
     'ollama-cloud': [88, 88, 88],
   },
 }

@@ -73,6 +73,8 @@ export const PROVIDER_CAPABILITIES = {
   runcrate: { telemetryType: 'unknown', supportsEndpoint: false, usageDisplay: 'ok', resetCadence: 'unknown' },
   // 📖 cheapllm.shop: permanent free tier counted over a rolling hour; no usage fetcher is wired.
   cheapllm: { telemetryType: 'unknown', supportsEndpoint: false, usageDisplay: 'ok', resetCadence: 'rolling' },
+  // 📖 FreePi: unpublished daily allowance that resets every day; no usage fetcher is wired.
+  freepi: { telemetryType: 'unknown', supportsEndpoint: false, usageDisplay: 'ok', resetCadence: 'daily' },
 }
 
 /** Fallback for unrecognized providers */

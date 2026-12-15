@@ -35,7 +35,7 @@ free-coding-models
 
 ## 💡 Why this tool?
 
-There is a large catalog of free and free-limited coding models (**21 providers / 188 live models**, generated from [`sources.js`](./sources.js)). Which one is fastest *right now*? Which one is actually stable, versus just lucky on the last ping?
+There is a large catalog of free and free-limited coding models (**22 providers / 189 live models**, generated from [`sources.js`](./sources.js)). Which one is fastest *right now*? Which one is actually stable, versus just lucky on the last ping?
 
 `free-coding-models` (FCM) answers that by pinging every model in parallel, showing live latency, and computing a **live Stability Score (0-100)** combining p95 latency, jitter, spike rate and uptime. Average latency alone is misleading: a model that randomly spikes to 6 seconds is not reliable.
 
@@ -87,7 +87,7 @@ free-coding-models --fiable              # print the single most reliable model 
 
 ## 🟢 Providers
 
-**21 active providers / 188 live models**.
+**22 active providers / 189 live models**.
 
 | Provider | Live models | Best tier | Free tier | Env var |
 |----------|-------------|-----------|-----------|---------|
@@ -112,6 +112,7 @@ free-coding-models --fiable              # print the single most reliable model 
 | [SambaNova](https://cloud.sambanova.ai/apis) | 3 | S+ | Small dev tier · light use | `SAMBANOVA_API_KEY` |
 | [Cerebras](https://cloud.cerebras.ai) | 2 | S | Free trial · $5 credits / 30 days · card required | `CEREBRAS_API_KEY` |
 | [cheapllm.shop](https://cheapllm.shop/signup) | 1 | S+ | Free · beta ended · 25k in / 5k out tokens/hour · no card | `CHEAPLLM_API_KEY` |
+| [FreePi](https://www.freepi.ai/dashboard/api) | 1 | S+ | Free · daily allowance (size unpublished) · ad-supported · trains on your code | `FREEPI_API_KEY` |
 
 > 🧾 **What "free" means here:** free is a property of the *(provider, model)* pair, never of the provider as a whole. A row is listed only when that exact model id costs $0 to call through that provider (permanent free tier, `:free` variant, or free plan), verified live at audit time. The same open-weights model can be free on one host and paid on another - paid siblings are deliberately excluded. Full breakdown and badge legend: [`docs/providers.md`](./docs/providers.md).
 
