@@ -735,13 +735,15 @@ export async function runApp(cliArgs, config, startupOptions = {}) {
     // 📖 Sort by avg ping (ascending)
     outputResults = sortResults(outputResults, 'avg', 'asc')
 
-    // 📖 Output JSON
-    console.log(formatResultsAsJSON(outputResults))
-
-    // 📖 Save cache before exiting
+    // 📖 Save cache before printing so nothing runs after the final write.
     saveCache(state.results, state.pingMode)
 
-    process.exit(0)
+    // 📖 Output JSON, then exit only once stdout has flushed. When stdout is a pipe
+    // 📖 (`--json | jq`) Node writes asynchronously, and calling process.exit right
+    // 📖 after console.log cut the stream at the 64 KiB pipe buffer: jq got half
+    // 📖 an array. The write callback fires after the data is handed to the OS.
+    process.stdout.write(formatResultsAsJSON(outputResults) + '\n', () => process.exit(0))
+    return
   }
 
   // 📖 Enter alternate screen — animation runs here, zero scrollback pollution
