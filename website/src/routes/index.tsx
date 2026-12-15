@@ -24,7 +24,7 @@ import { AllToolsSection } from '~/components/AllToolsSection'
 import { ProvidersGrid } from '~/components/ProviderSection'
 import { Testimonials } from '~/components/Testimonials'
 import Scanner from '~/components/Scanner'
-import { INSTALL_COMMAND, site } from '~/lib/site'
+import { INSTALL_COMMAND, MODELS_LABEL, site } from '~/lib/site'
 import { getProviderCount, getTierCount, getTotalCount } from '~/lib/catalog'
 import { HomeStructuredData } from '~/components/StructuredData'
 
@@ -170,7 +170,7 @@ function MonitorSection() {
     {
       icon: IconRadar,
       title: 'Live pings',
-      detail: 'Google, NVIDIA, Groq, Cerebras, Scaleway, Mistral, and more — all pinged in parallel every few seconds.',
+      detail: 'Google, NVIDIA, Groq, Cerebras, Scaleway, OpenRouter, and more — all pinged in parallel every few seconds.',
     },
     {
       icon: IconBolt,
@@ -419,7 +419,7 @@ function IntegrationsSection() {
                 Native Pi IDE integration
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-fg-muted max-w-lg">
-                Switch between 100+ free models without leaving your editor. The Pi extension adds an inline model picker, auto-failover, and tier filtering directly into your Pi sidebar — zero configuration required.
+                Switch between {MODELS_LABEL} free models without leaving your editor. The Pi extension adds an inline model picker, auto-failover, and tier filtering directly into your Pi sidebar — zero configuration required.
               </p>
               <code className="mt-5 inline-block font-mono text-xs text-fg bg-bg-raised px-3 py-1.5 rounded border border-border">
                 $ free-coding-models --pi

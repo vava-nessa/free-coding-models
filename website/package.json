@@ -5,8 +5,9 @@
   "version": "0.1.0",
   "description": "Marketing site and documentation for free-coding-models.",
   "scripts": {
-    "dev": "vite dev --port 4328",
-    "build": "vite build",
+    "sync": "test -n \"$VERCEL\" || test ! -f ../scripts/sync-website.mjs || node ../scripts/sync-website.mjs",
+    "dev": "npm run sync && vite dev --port 4328",
+    "build": "npm run sync && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "biome lint src"

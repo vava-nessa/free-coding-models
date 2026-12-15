@@ -1,23 +1,7 @@
 #!/usr/bin/env bash
-# 📖 Sync the website's vendored `sources.js` with the monorepo root.
-# Run this after editing `sources.js` at the project root.
-#
-# The website bundles a copy of `sources.js` at
-# `website/src/_fcm-sources/sources.js` because Vercel only deploys the
-# `website/` subdirectory — the monorepo root isn't available in the
-# build context. This script keeps the vendored copy in sync.
+# 📖 Kept for old habits: the website sync now lives in scripts/sync-website.mjs and covers
+# 📖 far more than the sources.js copy (provider pages, table, sitemap, version badge).
+# 📖 Same as `pnpm sync:website`. A GitHub workflow (.github/workflows/sync-website.yml)
+# 📖 also runs it after every push to main, so forgetting it is no longer a problem.
 set -euo pipefail
-
-ROOT="$(cd "$(dirname "$0")" && pwd)"
-SRC="$ROOT/sources.js"
-DEST_DIR="$ROOT/website/src/_fcm-sources"
-DEST="$DEST_DIR/sources.js"
-
-if [ ! -f "$SRC" ]; then
-  echo "❌ $SRC not found" >&2
-  exit 1
-fi
-
-mkdir -p "$DEST_DIR"
-cp "$SRC" "$DEST"
-echo "✅ $SRC → $DEST"
+exec node "$(cd "$(dirname "$0")" && pwd)/scripts/sync-website.mjs" "$@"

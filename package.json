@@ -66,6 +66,8 @@
     "test:extended-benchmarks": "node --test test/extended-benchmarks.test.js",
     "test:models-dev": "node --test test/models-dev.test.js",
     "update:benchmarks": "node scripts/update-benchmarks.mjs",
+    "sync:website": "node scripts/sync-website.mjs",
+    "check:website": "node scripts/sync-website.mjs --check",
     "check:drift": "node scripts/check-drift.mjs",
     "prepack": "npm run build:web",
     "dev": "node scripts/dev-web.mjs",

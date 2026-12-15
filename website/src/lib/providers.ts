@@ -16,6 +16,8 @@
  *   blocks, model retirement).
  */
 
+import providerMeta from '~/_fcm-sources/provider-meta.json'
+
 export type Provider = {
   /** Internal slug used in URLs and the docs file name. */
   slug: string
@@ -39,7 +41,10 @@ export type Provider = {
   href: string
 }
 
-export const PROVIDERS: Provider[] = [
+// 📖 Hand-written extras (official docs link, brand page, gotchas) for providers we have
+// 📖 documented by hand. Entries whose slug is no longer in the app catalog are ignored:
+// 📖 the visible list always comes from `sources.js`, never from this array.
+const CURATED: Provider[] = [
   {
     slug: 'nvidia',
     name: 'NVIDIA NIM',
@@ -454,6 +459,45 @@ export const PROVIDERS: Provider[] = [
     href: 'https://ollama.com',
   },
 ]
+
+// 📖 Facts generated from the app (scripts/sync-website.mjs -> provider-meta.json): label,
+// 📖 signup URL, env var, free tier and details come from `provider-metadata.js`, the same
+// 📖 audited source the CLI shows in Settings, so the site cannot disagree with the app.
+type ProviderMeta = {
+  key: string
+  label: string
+  signupUrl: string | null
+  signupHint: string | null
+  rateLimits: string
+  detailedLimits: string | null
+  envVar: string | null
+  endpoint: string
+  quota: string
+}
+
+const CURATED_BY_SLUG = new Map(CURATED.map((p) => [p.slug, p]))
+
+function buildProvider(meta: ProviderMeta): Provider {
+  const curated = CURATED_BY_SLUG.get(meta.key)
+  const signup = meta.signupUrl ?? curated?.signup ?? new URL(meta.endpoint).origin
+  const detailLines = meta.detailedLimits ? meta.detailedLimits.split('\n').filter(Boolean) : []
+  return {
+    slug: meta.key,
+    name: meta.label,
+    tagline: meta.quota,
+    signup,
+    docs: curated?.docs ?? signup,
+    envVar: meta.envVar ?? `${meta.key.toUpperCase().replace(/-/g, '_')}_API_KEY`,
+    baseUrl: meta.endpoint.replace(/\/chat\/completions\/?$/, ''),
+    freeTier: meta.rateLimits,
+    // 📖 App details win (they are re-audited); hand-written gotchas fill in when the app has none.
+    subtleties: detailLines.length > 0 ? detailLines : (curated?.subtleties ?? []),
+    href: curated?.href ?? new URL(signup).origin,
+  }
+}
+
+/** 📖 Every provider of the app catalog, in catalog order. */
+export const PROVIDERS: Provider[] = (providerMeta as ProviderMeta[]).map(buildProvider)
 
 export function getProviderBySlug(slug: string): Provider | null {
   for (const p of PROVIDERS) {

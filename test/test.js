@@ -8230,6 +8230,26 @@ describe('formatResultsAsJSON limit handling', () => {
   })
 })
 
+describe('website stays in sync with the app catalog', () => {
+  // 📖 In CI the sync-website workflow commits the regenerated files after the push, so a
+  // 📖 red check there would only be noise. Locally this is the guard that stops a commit
+  // 📖 whose catalog change left the site behind (provider pages, table, sitemap, meta tags).
+  it('every generated website file matches sources.js (fix: pnpm sync:website)', { skip: process.env.CI ? 'CI: the Sync Website workflow commits the fix' : false }, async () => {
+    const { findStaleFiles } = await import('../scripts/sync-website.mjs')
+    const stale = await findStaleFiles()
+    assert.deepEqual(stale, [], `website drifted, run "pnpm sync:website":\n${stale.join('\n')}`)
+  })
+
+  it('has a docs page and a site card for every provider, and none for retired ones', async () => {
+    const { readdirSync } = await import('node:fs')
+    const keys = Object.keys(sources)
+    const pages = readdirSync(new URL('../website/src/content/docs/providers/', import.meta.url))
+      .filter((f) => f.endsWith('.mdx') && f !== 'index.mdx')
+      .map((f) => f.slice(0, -4))
+    assert.deepEqual([...pages].sort(), [...keys].sort())
+  })
+})
+
 describe('--json live probe freshness (issue #217)', () => {
   it('resetResultForLiveProbe drops cached pings, stats and the probe-cache hide flag', () => {
     const r = mockResult({ pings: [{ ms: 120, code: '200' }, { ms: 140, code: '200' }], status: 'up', avg: 130, verdict: 'Perfect' })

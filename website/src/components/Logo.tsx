@@ -3,6 +3,8 @@
  * @description Shared icon.png-derived brand mark and wordmark for free-coding-models.
  */
 
+import release from '~/_fcm-sources/release.json'
+
 export function LogoMark({ size = 32, className = '' }: { size?: number; className?: string }) {
   return (
     <img
@@ -24,7 +26,7 @@ export function Wordmark({ className = '' }: { className?: string }) {
         free-coding-models
       </span>
       <span className="rounded bg-accent/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-accent-fg border border-accent/30 shadow-sm">
-        v0.6.3
+        v{release.version}
       </span>
     </div>
   )

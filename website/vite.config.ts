@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resolve as pathResolve } from 'node:path'
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
 import viteReact from '@vitejs/plugin-react'
@@ -22,6 +22,23 @@ import rehypeShiki from '@shikijs/rehype'
 const fcmSourcesPath = pathResolve(
   fileURLToPath(new URL('./src/_fcm-sources/sources.js', import.meta.url)),
 )
+
+// 📖 Catalog counts for the static <meta> tags in index.html. They are computed from the
+// 📖 vendored catalog at build time, so "N free models / M providers" can never go stale.
+// 📖 `%FCM_MODELS%` is rounded down to the ten ("190+"): honest and stable between audits.
+// 📖 Count live models via the catalog's own flattened `MODELS` (it skips models past their
+// 📖 `deprecatedAfter` date), so this matches the number the site and the app show.
+const { sources: catalog, MODELS: liveModels } = (await import(pathToFileURL(fcmSourcesPath).href)) as {
+  sources: Record<string, unknown>
+  MODELS: unknown[]
+}
+const providerCount = Object.keys(catalog).length
+const modelCount = liveModels.length
+const catalogTokens: Record<string, string> = {
+  '%FCM_MODELS%': `${Math.floor(modelCount / 10) * 10}+`,
+  '%FCM_PROVIDERS%': String(providerCount),
+  '%FCM_MORE_PROVIDERS%': String(providerCount - 6), // 📖 index.html names 6 providers, the rest are "N more"
+}
 
 export default defineConfig({
   server: {
@@ -67,5 +84,10 @@ export default defineConfig({
     },
     viteReact(),
     tailwindcss(),
+    {
+      name: 'fcm-catalog-tokens',
+      transformIndexHtml: (html: string) =>
+        Object.entries(catalogTokens).reduce((out, [token, value]) => out.replaceAll(token, value), html),
+    },
   ],
 })

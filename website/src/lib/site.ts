@@ -3,11 +3,20 @@
  * @description Site-wide constants for free-coding-models website.
  */
 
+import { MODELS, sources } from 'fcm-sources'
+
+// 📖 Catalog counts are computed from the vendored catalog (kept in sync with the app by
+// 📖 scripts/sync-website.mjs), never typed by hand: rounded down to the ten ("190+") so the
+// 📖 claim is always true and stays stable between provider audits.
+export const PROVIDER_COUNT = Object.keys(sources).length
+export const MODELS_LABEL = `${Math.floor(MODELS.length / 10) * 10}+`
+
 export const site = {
   name: 'free-coding-models',
-  tagline: '100+ Free AI Coding Models with Auto-Failover & Health Checks',
+  tagline: `${MODELS_LABEL} Free AI Coding Models with Auto-Failover & Health Checks`,
   description:
-    'Aggregate 200+ free AI coding models across NVIDIA NIM, Groq, Cerebras, Google AI Studio, OpenRouter, Pollinations and 18 more providers, with automatic health checks, latency sorting, SWE score ranking, and seamless CLI, Desktop and OpenCode integration.',
+    // 📖 Six providers are named, the rest are counted.
+    `Aggregate ${MODELS_LABEL} free AI coding models across NVIDIA NIM, Groq, Cerebras, Google AI Studio, OpenRouter, Pollinations and ${PROVIDER_COUNT - 6} more providers, with automatic health checks, latency sorting, SWE score ranking, and seamless CLI, Desktop and OpenCode integration.`,
   url: 'https://free-coding-models.dev',
   repo: 'https://github.com/vava-nessa/free-coding-models',
   npm: 'https://www.npmjs.com/package/free-coding-models',

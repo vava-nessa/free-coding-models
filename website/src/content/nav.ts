@@ -7,6 +7,8 @@
  *    Router is the most advanced surface, so it sits LAST under Core concepts.
  */
 
+import { PROVIDERS } from '~/lib/providers'
+
 export type DocLink = {
   slug: string
   title: string
@@ -43,26 +45,8 @@ export const docsNav: DocGroup[] = [
     primaryCount: 9,
     items: [
       { slug: 'providers', title: 'Overview' },
-      { slug: 'providers/nvidia', title: 'NVIDIA NIM' },
-      { slug: 'providers/groq', title: 'Groq' },
-      { slug: 'providers/cerebras', title: 'Cerebras' },
-      { slug: 'providers/googleai', title: 'Google AI Studio' },
-      { slug: 'providers/openrouter', title: 'OpenRouter' },
-      { slug: 'providers/mistral', title: 'Mistral' },
-      { slug: 'providers/cloudflare', title: 'Cloudflare Workers AI' },
-      { slug: 'providers/github-models', title: 'GitHub Models' },
-      { slug: 'providers/ovhcloud', title: 'OVHcloud' },
-      { slug: 'providers/sambanova', title: 'SambaNova' },
-      { slug: 'providers/codestral', title: 'Codestral' },
-      { slug: 'providers/zai', title: 'ZAI' },
-      { slug: 'providers/scaleway', title: 'Scaleway' },
-      { slug: 'providers/qwen', title: 'Alibaba DashScope' },
-      { slug: 'providers/opencode-zen', title: 'OpenCode Zen' },
-      { slug: 'providers/kilo', title: 'Kilo' },
-      { slug: 'providers/llm7', title: 'LLM7' },
-      { slug: 'providers/routeway', title: 'Routeway' },
-      { slug: 'providers/novita', title: 'Novita' },
-      { slug: 'providers/ollama-cloud', title: 'Ollama Cloud' },
+      // 📖 One entry per provider of the app catalog (generated, see lib/providers.ts).
+      ...PROVIDERS.map((p) => ({ slug: `providers/${p.slug}`, title: p.name })),
     ],
   },
   {

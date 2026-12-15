@@ -30,6 +30,15 @@
 > 1. Launch the dev server (`pnpm dev` inside `website/`) in a dedicated **herdr tab** labelled `vite 4328` or `website 4328`.
 > 2. Open `http://localhost:4328` in Chrome (or via `chrome-devtools new_page` / `open http://localhost:4328`) so vava can view and test the website in real time.
 
+## Website stays in sync with the app (AUTOMATIC)
+
+The site lists the same providers and models as the app, and nobody maintains that by hand anymore:
+
+- `scripts/sync-website.mjs` (`pnpm sync:website`) regenerates everything derived from `sources.js` and `provider-metadata.js`: the vendored catalog copy, `provider-meta.json` (site provider cards), one docs page per provider (retired ones are deleted), the provider table in `core/providers.mdx`, `release.json` (header version badge) and `sitemap.xml`.
+- `pnpm check:website` (and a unit test) fails when the site drifted. Locally `pnpm test` therefore refuses a catalog change that forgot the sync.
+- `.github/workflows/sync-website.yml` runs the sync after every push to main and commits the result, so Vercel always redeploys an up-to-date site.
+- Never hand-edit those generated files, and never type a provider or model count in the site: use `MODELS_LABEL` / `PROVIDER_COUNT` from `website/src/lib/site.ts`. Hand-written site content (taglines, gotchas) only lives in the `CURATED` list of `website/src/lib/providers.ts`.
+
 ## Post-Feature Testing
 
 After completing any feature or fix, the agent MUST:

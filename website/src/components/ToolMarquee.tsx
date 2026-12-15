@@ -15,33 +15,48 @@
  */
 import { useMemo } from 'react'
 import { TOOLS as SHARED_TOOLS, shouldInvert, type Tool } from '~/lib/tools'
+import { PROVIDERS as CATALOG_PROVIDERS } from '~/lib/providers'
 
 type Item = Tool
 
 const TOOLS: Item[] = SHARED_TOOLS
 
-const PROVIDERS: Item[] = [
-  { slug: 'nvidia-nim',   name: 'NVIDIA NIM',   tagline: '1000 req/month',          icon: { kind: 'lobe', slug: 'nvidia',     color: true  } , href: '#', accent: '#76b900' },
-  { slug: 'groq',         name: 'Groq',         tagline: '~30-50 RPM per model',     icon: { kind: 'lobe', slug: 'groq',       color: false } , href: '#', accent: '#f55036' },
-  { slug: 'cerebras',     name: 'Cerebras',     tagline: 'Generous dev tier',       icon: { kind: 'lobe', slug: 'cerebras',   color: true  } , href: '#', accent: '#ff5c1c' },
-  { slug: 'google-ai',    name: 'Google AI',    tagline: 'Gemini quotas vary',      icon: { kind: 'lobe', slug: 'gemini',     color: true  } , href: '#', accent: '#4285f4' },
-  { slug: 'github',       name: 'GitHub Models',tagline: 'GitHub / Copilot plan',   icon: { kind: 'lobe', slug: 'github',     color: false } , href: '#', accent: '#ffffff' },
-  { slug: 'mistral',      name: 'Mistral',      tagline: 'Free Experiment plan',    icon: { kind: 'lobe', slug: 'mistral',    color: true  } , href: '#', accent: '#ff7000' },
-  { slug: 'cloudflare',   name: 'Cloudflare',   tagline: '10k neurons/day',         icon: { kind: 'lobe', slug: 'cloudflare', color: true  } , href: '#', accent: '#f38020' },
-  { slug: 'openrouter',   name: 'OpenRouter',   tagline: '50 req/day free',         icon: { kind: 'lobe', slug: 'openrouter', color: true  } , href: 'https://openrouter.ai', accent: '#6366f1' },
-  { slug: 'sambanova',    name: 'SambaNova',    tagline: 'Small dev tier',          icon: { kind: 'lobe', slug: 'sambanova',  color: true  } , href: '#', accent: '#ff6e00' },
-  { slug: 'ovhcloud',     name: 'OVHcloud',     tagline: '2 RPM no key',            icon: { kind: 'simple', slug: 'ovh' }                          , href: '#', accent: '#123fbb' },
-  { slug: 'codestral',    name: 'Codestral',    tagline: '30 RPM · 2000/day',       icon: null, accent: '#ff7000', href: 'https://mistral.ai/products/codestral' },
-  { slug: 'zai',          name: 'ZAI',          tagline: 'Flash models only',       icon: { kind: 'raw', url: '/providers/zai/zai.webp' }, href: '#' },
-  { slug: 'scaleway',     name: 'Scaleway',     tagline: '1M free tokens',          icon: { kind: 'simple', slug: 'scaleway' }                     , href: 'https://www.scaleway.com', accent: '#a78bfa' },
-  { slug: 'alibaba',      name: 'Alibaba',      tagline: '1M tokens · 90 days',     icon: { kind: 'lobe', slug: 'alibaba',   color: true  } , href: 'https://www.alibabacloud.com', accent: '#615ced' },
-  { slug: 'dashscope',    name: 'DashScope',    tagline: 'Qwen API',                icon: { kind: 'lobe', slug: 'qwen',      color: true  } , href: 'https://dashscope.aliyuncs.com', accent: '#615ced' },
-  { slug: 'zen',          name: 'Zen',          tagline: 'OpenCode Zen gateway',    icon: { kind: 'iconify', prefix: 'arcticons', slug: 'zen' }, href: 'https://opencode.ai/auth', accent: '#8b5cf6' },
-  { slug: 'novita',       name: 'Novita',       tagline: 'Free models',             icon: { kind: 'lobe', slug: 'novita',    color: true  } , href: 'https://novita.ai', accent: '#ffb978' },
-  { slug: 'ollama-cloud', name: 'Ollama Cloud', tagline: 'Session + weekly caps',   icon: { kind: 'lobe', slug: 'ollama',    color: false } , href: 'https://ollama.com', accent: '#e6e6e6' },
-  { slug: 'llm7',         name: 'LLM7',         tagline: 'Free · no key needed',    icon: { kind: 'raw', url: '/providers/llm7/llm7.png' }, href: 'https://llm7.io' },
-  { slug: 'routeway',     name: 'Routeway',     tagline: 'Free :free models',       icon: { kind: 'raw', url: '/providers/routeway/routeway.svg' }, href: '#' },
-]
+// 📖 Artwork and a punchy one-liner for providers we have curated by hand, keyed by the
+// 📖 catalog key. The strip itself is built from `lib/providers.ts` (= the app catalog),
+// 📖 so a retired provider disappears and a new one shows up here with zero manual edits.
+const CURATED_LOGOS: Record<string, Pick<Item, 'icon' | 'accent' | 'tagline'>> = {
+  nvidia:         { tagline: '1000 req/month',       icon: { kind: 'lobe', slug: 'nvidia',     color: true  }, accent: '#76b900' },
+  groq:           { tagline: '~30-50 RPM per model', icon: { kind: 'lobe', slug: 'groq',       color: false }, accent: '#f55036' },
+  cerebras:       { tagline: 'Generous dev tier',    icon: { kind: 'lobe', slug: 'cerebras',   color: true  }, accent: '#ff5c1c' },
+  googleai:       { tagline: 'Gemini quotas vary',   icon: { kind: 'lobe', slug: 'gemini',     color: true  }, accent: '#4285f4' },
+  cloudflare:     { tagline: '10k neurons/day',      icon: { kind: 'lobe', slug: 'cloudflare', color: true  }, accent: '#f38020' },
+  openrouter:     { tagline: '50 req/day free',      icon: { kind: 'lobe', slug: 'openrouter', color: true  }, accent: '#6366f1' },
+  sambanova:      { tagline: 'Small dev tier',       icon: { kind: 'lobe', slug: 'sambanova',  color: true  }, accent: '#ff6e00' },
+  ovhcloud:       { tagline: '2 RPM no key',         icon: { kind: 'simple', slug: 'ovh' },                   accent: '#123fbb' },
+  scaleway:       { tagline: '1M free tokens',       icon: { kind: 'simple', slug: 'scaleway' },              accent: '#a78bfa' },
+  qwen:           { tagline: 'Qwen API · free tokens', icon: { kind: 'lobe', slug: 'qwen',     color: true  }, accent: '#615ced' },
+  'opencode-zen': { tagline: 'OpenCode Zen gateway', icon: { kind: 'iconify', prefix: 'arcticons', slug: 'zen' }, accent: '#8b5cf6' },
+  llm7:           { tagline: 'Free · no key needed', icon: { kind: 'raw', url: '/providers/llm7/llm7.png' } },
+  routeway:       { tagline: 'Free :free models',    icon: { kind: 'raw', url: '/providers/routeway/routeway.svg' } },
+}
+
+/** 📖 Keep generated taglines tile-sized: first segment of the quota line, capped. */
+function shortTagline(quota: string): string {
+  const first = quota.split(' · ').find((part) => part.trim().toLowerCase() !== 'free') ?? quota
+  return first.length > 28 ? `${first.slice(0, 27)}…` : first
+}
+
+const PROVIDERS: Item[] = CATALOG_PROVIDERS.map((p) => {
+  const curated = CURATED_LOGOS[p.slug]
+  return {
+    slug: p.slug,
+    name: p.name,
+    tagline: curated?.tagline ?? shortTagline(p.tagline),
+    icon: curated?.icon ?? null, // 📖 null renders the monogram tile
+    accent: curated?.accent,
+    href: p.href,
+  }
+})
 
 /** 📖 One logo tile + faded name. */
 function Logo({ item }: { item: Item }) {

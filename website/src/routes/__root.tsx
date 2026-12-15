@@ -12,12 +12,12 @@ import type { ReactNode } from 'react'
 import { SiteHeader } from '~/components/SiteHeader'
 import { SiteFooter } from '~/components/SiteFooter'
 import { SearchDialog } from '~/components/DocSearch'
-import { site } from '~/lib/site'
+import { MODELS_LABEL, site } from '~/lib/site'
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
-      { title: `${site.name} — 100+ Free AI Coding Models` },
+      { title: `${site.name} — ${MODELS_LABEL} Free AI Coding Models` },
       { name: 'description', content: site.description },
     ],
   }),

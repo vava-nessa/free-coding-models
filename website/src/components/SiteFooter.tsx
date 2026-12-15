@@ -18,7 +18,7 @@ import {
   IconBolt,
 } from '@tabler/icons-react'
 import { Wordmark } from './Logo'
-import { site } from '~/lib/site'
+import { MODELS_LABEL, site } from '~/lib/site'
 
 type FooterLink =
   | { kind: 'route'; label: string; to: string; icon: typeof IconServer2 }
@@ -52,7 +52,7 @@ export function SiteFooter() {
           <div className="space-y-5 lg:col-span-2">
             <Wordmark />
             <p className="text-base leading-relaxed text-fg-muted max-w-xs">
-              Monitor 100+ free AI coding model endpoints, rank by benchmark, and failover automatically. One tool for every agent.
+              Monitor {MODELS_LABEL} free AI coding model endpoints, rank by benchmark, and failover automatically. One tool for every agent.
             </p>
             <p className="text-sm text-fg-faint font-mono">MIT License.</p>
           </div>
