@@ -572,7 +572,7 @@ function Th({
         type="button"
         onClick={onClick}
         className={`inline-flex w-full items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors ${
-          active ? 'text-ink' : 'text-ink/80 hover:text-ink'
+          active ? 'text-accent-fg' : 'text-fg-muted hover:text-fg'
         } ${align === 'right' ? 'justify-end' : align === 'center' ? 'justify-center' : 'justify-start'}`}
       >
         {children}

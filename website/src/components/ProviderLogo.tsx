@@ -77,10 +77,18 @@ const PROVIDERS: Record<string, ProviderConfig> = {
   'ollama-cloud':   { folder: 'github',       monoFile: 'github',            textFile: 'github-text',            brandColor: '#e6e6e6' },
 }
 
-const FALLBACK: ProviderConfig = { folder: 'github', monoFile: 'github', brandColor: '#8fa08f' }
+// 📖 Providers without shipped artwork (every new catalog entry until someone adds a logo)
+// 📖 get a monogram. The `github` folder is the existing "placeholder" marker below, so the
+// 📖 GitHub mark itself is never drawn for them. The colour comes from a hash of the key, so
+// 📖 each provider keeps the same tint on every page and nobody has to pick one by hand.
+function fallbackConfig(providerKey: string): ProviderConfig {
+  let hash = 0
+  for (const ch of providerKey) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
+  return { folder: 'github', monoFile: 'github', brandColor: `hsl(${hash % 360} 70% 62%)` }
+}
 
 function getConfig(providerKey: string): ProviderConfig {
-  return PROVIDERS[providerKey] ?? FALLBACK
+  return PROVIDERS[providerKey] ?? fallbackConfig(providerKey)
 }
 
 function iconSrc(cfg: ProviderConfig, colored: boolean): { src: string; isColored: boolean } {
