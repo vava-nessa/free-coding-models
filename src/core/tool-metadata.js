@@ -41,6 +41,7 @@ export const TOOL_METADATA = {
   hermes:            { label: 'Hermes',            emoji: '🔮', flag: '--hermes',           color: [200, 160, 255] },
   'continue':        { label: 'Continue CLI',     emoji: '▶️', flag: '--continue',         color: [255, 100, 100] },
   cline:             { label: 'Cline',             emoji: '🧠', flag: '--cline',            color: [100, 220, 180] },
+  freehand:          { label: 'Freehand',          emoji: '🪶', flag: '--freehand',         color: [140, 200, 255] },
 
   caveman:           { label: 'Caveman Code',      emoji: '🪨', flag: '--caveman',          color: [180, 130, 80] },
   jcode:             { label: 'jcode',              emoji: '🪼', flag: '--jcode',             color: [255, 140, 0]  },
@@ -68,6 +69,7 @@ export const COMPAT_COLUMN_SLOTS = [
   { emoji: '🔮', toolKeys: ['hermes'],                       color: [200, 160, 255] },
   { emoji: '▶️', toolKeys: ['continue'],                     color: [255, 100, 100] },
   { emoji: '🧠', toolKeys: ['cline'],                        color: [100, 220, 180] },
+  { emoji: '🪶', toolKeys: ['freehand'],                     color: [140, 200, 255] },
   { emoji: '🧭', toolKeys: ['fcm_router'],                  color: [80, 200, 120] },
 
   { emoji: '🪨', toolKeys: ['caveman'],                      color: [180, 130, 80] },
@@ -95,6 +97,7 @@ export const TOOL_MODE_ORDER = [
   'hermes',
   'continue',
   'cline',
+  'freehand',
   'xcode',
   'fcm_router',
 

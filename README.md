@@ -235,7 +235,7 @@ Flags combine freely in any order. The most common:
 | `--no-telemetry` | Disable anonymous telemetry for this run |
 | `--help` / `-h` | Full in-app help |
 
-**Tool launchers** (21): `--opencode` (default), `--openclaw`, `--crush`, `--goose`, `--aider`, `--kilo`, `--qwen`, `--openhands`, `--amp`, `--pi`, `--hermes`, `--continue`, `--cline`, `--xcode`, `--copilot`, `--forgecode`, `--zcode`, `--jcode`, `--caveman`, plus OpenCode Desktop / WebUI variants.
+**Tool launchers** (22): `--opencode` (default), `--openclaw`, `--crush`, `--goose`, `--aider`, `--kilo`, `--qwen`, `--openhands`, `--amp`, `--pi`, `--hermes`, `--continue`, `--cline`, `--freehand`, `--xcode`, `--copilot`, `--forgecode`, `--zcode`, `--jcode`, `--caveman`, plus OpenCode Desktop / WebUI variants.
 
 > 📖 **Canonical full flag reference (every flag, verified against the parser):** [`docs/flags.md`](./docs/flags.md) · Tool-to-config mapping: [`docs/integrations.md`](./docs/integrations.md)
 
