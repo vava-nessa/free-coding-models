@@ -961,6 +961,7 @@ export default Object.freeze({
   'palette.description.action-set-tool-hermes': 'Launch Hermes Agent with the selected model.',
   'palette.description.action-set-tool-continue': 'Launch Continue CLI with the selected model.',
   'palette.description.action-set-tool-cline': 'Launch Cline CLI with the selected model.',
+  'palette.description.action-set-tool-freehand': 'Configure Freehand with this model through the FCM router.',
   'palette.description.action-set-tool-xcode': 'Set this as the active launch target.',
   'palette.description.action-set-tool-fcm_router': 'Set this as the active launch target.',
   'palette.description.action-set-tool-caveman': 'Caveman Code - token-efficient coding agent (launch with Caveman tool only).',

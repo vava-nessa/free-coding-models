@@ -30,6 +30,7 @@ Every tool writes the selected provider + model into its native config (or sets 
 | Pi | `--pi` | `~/.pi/agent/models.json` + `~/.pi/agent/settings.json` |
 | Continue | `--continue` | `~/.continue/config.yaml` |
 | Cline | `--cline` | `~/.cline/globalState.json` |
+| Freehand | `--freehand` | `~/.freehand/config.json` |
 | Hermes | `--hermes` | `~/.hermes/config.yaml` (via `hermes config set` + `hermes gateway restart`) |
 | ForgeCode | `--forgecode` | `~/.forge/.forge.toml` (`[[providers]]` block) |
 | ZCode | `--zcode` | `~/.zcode/v2/config.json` + `bots-model-cache.v2.json` |
