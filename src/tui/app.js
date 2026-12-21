@@ -337,6 +337,7 @@ export async function runApp(cliArgs, config, startupOptions = {}) {
       hermes: cliArgs.hermesMode,
       'continue': cliArgs.continueMode,
       cline: cliArgs.clineMode,
+      freehand: cliArgs.freehandMode,
       xcode: cliArgs.xcodeMode,
       pi: cliArgs.piMode,
 	      caveman: cliArgs.cavemanMode,

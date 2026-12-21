@@ -25,6 +25,7 @@ Start the TUI pre-configured for a tool: `Enter` writes the selected model into 
 | `--hermes` | Hermes |
 | `--continue` | Continue CLI |
 | `--cline` | Cline |
+| `--freehand` | Freehand |
 | `--xcode` | Xcode Intelligence |
 | `--copilot` | GitHub Copilot CLI |
 | `--forgecode` | ForgeCode |
