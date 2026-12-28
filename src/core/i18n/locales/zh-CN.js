@@ -961,6 +961,7 @@ export default Object.freeze({
   'palette.description.action-set-tool-hermes': '使用所选模型启动 Hermes Agent。',
   'palette.description.action-set-tool-continue': '使用所选模型启动 Continue CLI。',
   'palette.description.action-set-tool-cline': '使用所选模型启动 Cline CLI。',
+  'palette.description.action-set-tool-freehand': '通过 FCM 路由为 Freehand 配置所选模型。',
   'palette.description.action-set-tool-xcode': '将此模型设为当前启动目标。',
   'palette.description.action-set-tool-fcm_router': '将此模型设为当前启动目标。',
   'palette.description.action-set-tool-caveman': 'Caveman Code：节省 Token 的编程助手（仅使用 Caveman 工具启动）。',

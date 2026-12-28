@@ -2387,6 +2387,7 @@ describe('parseArgs', () => {
       '--hermes',
       '--continue',
       '--cline',
+      '--freehand',
       '--pi',
       '--caveman'
     ))
@@ -2400,6 +2401,7 @@ describe('parseArgs', () => {
     assert.equal(result.hermesMode, true)
     assert.equal(result.continueMode, true)
     assert.equal(result.clineMode, true)
+    assert.equal(result.freehandMode, true)
     assert.equal(result.piMode, true)
     assert.equal(result.cavemanMode, true)
   })
@@ -5139,6 +5141,8 @@ describe('tool launch preparation', () => {
       openHandsEnvPath: join(dir, '.fcm-openhands-env'),
       zcodeConfigPath: join(dir, 'zcode', 'config.json'),
       zcodeModelCachePath: join(dir, 'zcode', 'bots-model-cache.v2.json'),
+      freehandConfigPath: join(dir, 'freehand', 'config.json'),
+      freehandAuthPath: join(dir, 'freehand', 'auth.json'),
     }
   }
 
@@ -5212,6 +5216,18 @@ describe('tool launch preparation', () => {
         assert.equal(zcodePlan.command, 'node')
         assert.deepEqual(zcodePlan.args, ['-e', 'process.exit(0)'])
       }
+
+      // 📖 Freehand writes the FCM router connection into ~/.freehand/config.json and makes it active.
+      const freehandPlan = prepareExternalToolLaunch('freehand', model, config, { paths, inheritedEnv: { PATH: process.env.PATH || '' } })
+      assert.equal(freehandPlan.command, 'freehand')
+      assert.equal(freehandPlan.meta.label, 'Freehand')
+      const freehandConfig = JSON.parse(readFileSync(paths.freehandConfigPath, 'utf8'))
+      assert.equal(freehandConfig.active_connection, 'fcm-router')
+      assert.equal(freehandConfig.model, 'deepseek-ai/deepseek-v4-flash-0731')
+      assert.equal(freehandConfig.connections['fcm-router'].config.model, 'deepseek-ai/deepseek-v4-flash-0731')
+      assert.equal(freehandConfig.connections['fcm-router'].config.auth, 'api_key')
+      const freehandAuth = JSON.parse(readFileSync(paths.freehandAuthPath, 'utf8'))
+      assert.equal(freehandAuth.api_keys.FCM_API_KEY, 'nvapi-test')
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

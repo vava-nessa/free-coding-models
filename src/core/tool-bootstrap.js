@@ -247,6 +247,13 @@ export const TOOL_BOOTSTRAP_METADATA = {
       },
     },
   },
+  freehand: {
+    binary: 'freehand',
+    docsUrl: 'https://github.com/microsoft/FreeHand',
+    installUnsupported: {
+      default: 'Freehand is a CLI agent harness: see https://github.com/microsoft/FreeHand for installation. FCM writes the FCM router connection into ~/.freehand/config.json; start the router first (--daemon-bg).',
+    },
+  },
   xcode: {
     binary: 'xcodebuild',
     docsUrl: 'https://developer.apple.com/documentation/Xcode/setting-up-coding-intelligence',

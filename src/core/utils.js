@@ -491,7 +491,7 @@ export function findBestModel(results) {
 //   - API key: first positional arg that does not look like a CLI flag (e.g., "nvapi-xxx")
 //   - Boolean flags: --best, --fiable, --opencode, --opencode-desktop, --opencode-web, --openclaw,
 //     --aider, --crush, --goose, --qwen, --kilo,
-//     --openhands, --amp, --pi, --hermes, --continue, --cline,
+//     --openhands, --amp, --pi, --hermes, --continue, --cline, --freehand,
 //     --xcode, --jcode, --copilot, --forgecode, --zcode,
 //     --daemon, --daemon-bg, --daemon-stop,
 //     --daemon-status, --no-telemetry, --json, --help/-h (case-insensitive)
@@ -593,6 +593,7 @@ export function parseArgs(argv) {
   const hermesMode = flags.includes('--hermes')
   const continueMode = flags.includes('--continue')
   const clineMode = flags.includes('--cline')
+  const freehandMode = flags.includes('--freehand')
   const xcodeMode = flags.includes('--xcode')
   const cavemanMode = flags.includes('--caveman')
   const jcodeMode = flags.includes('--jcode')
@@ -688,6 +689,7 @@ export function parseArgs(argv) {
     hermesMode,
     continueMode,
     clineMode,
+    freehandMode,
     xcodeMode,
     cavemanMode,
     jcodeMode,

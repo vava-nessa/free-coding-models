@@ -109,6 +109,8 @@ function getDefaultToolPaths(homeDir = homedir()) {
     hermesConfigPath: join(homeDir, '.hermes', 'config.yaml'),
     continueConfigPath: join(homeDir, '.continue', 'config.yaml'),
     clineConfigPath: join(homeDir, '.cline', 'globalState.json'),
+    freehandConfigPath: join(homeDir, '.freehand', 'config.json'),
+    freehandAuthPath: join(homeDir, '.freehand', 'auth.json'),
     forgeCodeConfigPath: join(homeDir, '.forge', '.forge.toml'),
     zcodeConfigPath: join(homeDir, '.zcode', 'v2', 'config.json'),
     zcodeModelCachePath: join(homeDir, '.zcode', 'v2', 'bots-model-cache.v2.json'),
@@ -522,6 +524,47 @@ function writeClineConfig(model, apiKey, baseUrl, paths = getDefaultToolPaths())
   }
   writeJson(filePath, config)
   return { filePath, backupPath }
+}
+
+// 📖 writeFreehandConfig — write a connection to the FCM router into ~/.freehand/config.json.
+// 📖 Freehand keeps its connections under "connections" and the active choice at the top level
+// 📖 (active_connection, provider, model, api_base, auth). The "fcm-router" connection is reused.
+function writeFreehandConfig(model, apiKey, baseUrl, paths = getDefaultToolPaths()) {
+  const filePath = paths.freehandConfigPath
+  const backupPath = backupIfExists(filePath)
+  const config = readJson(filePath, {})
+  const connId = 'fcm-router'
+  const connectionConfig = {
+    provider: 'openai-chat',
+    auth: apiKey ? 'api_key' : 'none',
+    model: model.modelId,
+    ...(baseUrl ? { api_base: baseUrl } : {}),
+    ...(apiKey ? { api_key_env: 'FCM_API_KEY' } : {}),
+  }
+  config.connections = config.connections || {}
+  config.connections[connId] = {
+    name: 'FCM Router',
+    config: connectionConfig,
+    models: [model.modelId, 'fcm'],
+  }
+  config.active_connection = connId
+  config.provider = connectionConfig.provider
+  config.auth = connectionConfig.auth
+  config.model = model.modelId
+  if (baseUrl) config.api_base = baseUrl
+  else delete config.api_base
+  if (apiKey) config.api_key_env = 'FCM_API_KEY'
+  else delete config.api_key_env
+  writeJson(filePath, config)
+  // 📖 Freehand reads the key from the variable named by api_key_env, saved in auth.json by its login.
+  let authPath = null
+  if (apiKey && paths.freehandAuthPath) {
+    authPath = paths.freehandAuthPath
+    const auth = readJson(authPath, {})
+    auth.api_keys = { ...(auth.api_keys || {}), FCM_API_KEY: apiKey }
+    writeJson(authPath, auth)
+  }
+  return { filePath, backupPath, authPath }
 }
 
 // 📖 writeHermesConfig — configure Hermes Agent via its own `hermes config set` CLI.
@@ -1018,6 +1061,22 @@ export function prepareExternalToolLaunch(mode, model, config, options = {}) {
     }
   }
 
+  if (mode === 'freehand') {
+    const result = writeFreehandConfig(model, apiKey, baseUrl, paths)
+    return {
+      command: 'freehand',
+      args: [],
+      env,
+      apiKey,
+      baseUrl,
+      meta,
+      configArtifacts: [
+        { path: result.filePath, backupPath: result.backupPath, label: 'config' },
+        ...(result.authPath ? [{ path: result.authPath, backupPath: null, label: 'credentials' }] : []),
+      ],
+    }
+  }
+
   if (mode === 'xcode') {
     return {
       command: 'open',
@@ -1306,6 +1365,7 @@ export async function startExternalTool(mode, model, config) {
     hermes:    `  📖 Hermes Agent configured with model: ${model.modelId}`,
     continue:  `  📖 Continue CLI configured with model: ${model.modelId}`,
     cline:     `  📖 Cline configured with model: ${model.modelId}`,
+    freehand:  `  📖 Freehand configured with model: ${model.modelId}`,
     caveman:   '  📖 Launching Caveman Code...',
     jcode:     '  📖 Launching jcode...',
     copilot:   `  📖 Copilot CLI configured with model: ${model.modelId}`,
