@@ -239,11 +239,14 @@ export async function probeModel(candidate, apiKey) {
   const model = normalizeModelId(candidate.provider, candidate.model)
 
   // 📖 Step 1: Plain text response correctness
+  // 📖 Reasoning models spend tokens on hidden reasoning before any visible
+  // content: with a 32-token cap they return an empty message and were
+  // wrongly discarded (plain_not_ok). Give the probe enough room.
   const plain = await jsonRequest(url, headers, {
     model,
     messages: [{ role: 'user', content: 'Reply with exactly OK and nothing else.' }],
     stream: false,
-    max_tokens: 32,
+    max_tokens: 800,
     temperature: 0,
   })
 
@@ -255,10 +258,14 @@ export async function probeModel(candidate, apiKey) {
     }
   }
 
-  const content = String(plain.parsed?.choices?.[0]?.message?.content ?? '').trim()
-  // 📖 Accept responses that contain "OK" — some models add thinking tags or extra whitespace
-  const normalizedContent = content.replace(/<[^>]*>/g, '').replace(/\n/g, ' ').trim()
-  if (!normalizedContent.startsWith('OK')) {
+  const choice = plain.parsed?.choices?.[0]
+  const message = choice?.message ?? {}
+  const content = String(message.content ?? '').trim()
+  // 📖 Accept responses that contain "OK" — some models add thinking tags, markdown or extra whitespace
+  const normalizedContent = content.replace(/<[^>]*>/g, '').replace(/[*`_~]/g, '').replace(/\n/g, ' ').trim()
+  const reasoning = String(message.reasoning ?? message.reasoning_content ?? '').trim()
+  const ranOut = choice?.finish_reason === 'length' && (normalizedContent || reasoning)
+  if (!normalizedContent.startsWith('OK') && !ranOut) {
     return { ok: false, status: plain.status, reason: 'plain_not_ok' }
   }
 
@@ -281,7 +288,7 @@ export async function probeModel(candidate, apiKey) {
     }],
     tool_choice: 'auto',
     stream: false,
-    max_tokens: 128,
+    max_tokens: 800,
     temperature: 0,
   })
 
