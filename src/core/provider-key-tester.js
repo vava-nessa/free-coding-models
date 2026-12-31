@@ -118,6 +118,9 @@ export async function testProviderKeyDirect(apiKey, providerKey) {
     headers['HTTP-Referer'] = 'https://github.com/vava-nessa/free-coding-models'
     headers['X-Title'] = 'free-coding-models'
   }
+  if (providerKey === 'perplexity') {
+    headers['X-Pplx-Integration'] = 'free-coding-models'
+  }
 
   const parallel = 3
   const promises = Array.from({ length: parallel }, async () => {

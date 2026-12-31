@@ -719,6 +719,9 @@ export function cloneHeadersForUpstream(reqHeaders, apiKey, providerKey) {
     headers['HTTP-Referer'] = 'https://github.com/vava-nessa/free-coding-models'
     headers['X-Title'] = 'free-coding-models'
   }
+  if (providerKey === 'perplexity' && !Object.keys(headers).some(k => k.toLowerCase() === 'x-pplx-integration')) {
+    headers['X-Pplx-Integration'] = 'free-coding-models'
+  }
   // 📖 Mandatory per-provider headers (issue #181): OpenCode Zen rejects every
   // 📖 request without `x-opencode-session` with HTTP 400 MissingSessionID.
   // 📖 This function builds headers for BOTH health probes and real forwarded
@@ -4590,6 +4593,9 @@ export function createDefaultProbeFn(apiKeys) {
       if (provider === 'openrouter' || provider === 'orcarouter') {
         headers['HTTP-Referer'] = 'https://github.com/vava-nessa/free-coding-models'
         headers['X-Title'] = 'free-coding-models'
+      }
+      if (provider === 'perplexity') {
+        headers['X-Pplx-Integration'] = 'free-coding-models'
       }
       // 📖 Mandatory per-provider headers (issue #181): OpenCode Zen 400s without
       // 📖 `x-opencode-session`, so default-set probes must carry it too.
