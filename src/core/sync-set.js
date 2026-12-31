@@ -196,6 +196,9 @@ function buildHeaders(providerKey, apiKey) {
     headers['HTTP-Referer'] = 'https://github.com/vava-nessa/free-coding-models'
     headers['X-Title'] = 'free-coding-models'
   }
+  if (providerKey === 'perplexity') {
+    headers['X-Pplx-Integration'] = 'free-coding-models'
+  }
   return headers
 }
 
